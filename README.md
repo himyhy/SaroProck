@@ -10,7 +10,7 @@ SaroProck 是 **静态博客 + 动态博客** 的结合体，内置评论、搜�
   - 完全通过 Telegram 频道管理，无需后台或静态文件。
   - 每次访问，博客会自动抓取并生成动态文章。
 - **自建评论与点赞系统**
-  - 基于 LeanCloud 自建系统，完全匹配站点样式。
+  - 评论和点赞存储在 MongoDB，界面与站点样式一致。
   - 不依赖第三方评论系统。
 - **免维护 + 全球加速**
   - 部署在 Vercel 免费 Serverless。
@@ -33,7 +33,7 @@ SaroProck 是 **静态博客 + 动态博客** 的结合体，内置评论、搜�
 - **内容源**: Telegram
 - **前端交互**: React
 - **样式**: Tailwind CSS + DaisyUI
-- **后端服务**: LeanCloud + Vercel Serverless
+- **后端服务**: MongoDB + Vercel Serverless
 
 ---
 
@@ -92,15 +92,11 @@ SaroProck 是 **静态博客 + 动态博客** 的结合体，内置评论、搜�
 cp .env.example .env
 ```
 
-然后至少把 `.env` 里的 `CHANNEL` 改成你自己的 Telegram 频道名（不要带 `@`，例如 `my_channel`）。
+在 `.env` 中填写 `MONGODB_URI`（评论、点赞和浏览统计使用的 MongoDB 连接字符串），并把 `CHANNEL` 改成你的 Telegram 频道名（不要带 `@`，例如 `my_channel`）。连接字符串中请指定数据库名。部署到 Vercel 时，请在对应环境中配置 `MONGODB_URI`，不要把连接字符串提交到仓库。
 
 ```dotenv
-# LeanCloud 应用凭证 (国际版或国内版)
-# 请前往 LeanCloud 控制台 > 设置 > 应用凭证 获取
-LEANCLOUD_APP_ID=<你的 LeanCloud App ID>
-LEANCLOUD_APP_KEY=<你的 LeanCloud App Key>
-LEANCLOUD_MASTER_KEY=<你的 LeanCloud Master Key>
-LEANCLOUD_SERVER_URL=<你的 LeanCloud 服务器 URL>
+# MongoDB 连接字符串（例如从 MongoDB Atlas 获取）
+MONGODB_URI=<你的 MongoDB 连接字符串>
 
 # JSON Web Token (JWT) 密钥
 # 用于用户认证和 API 安全，请使用一个长且随机的字符串
