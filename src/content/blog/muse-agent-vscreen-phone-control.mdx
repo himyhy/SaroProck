@@ -31,6 +31,10 @@ draft: false
 
 代价是要装 Shizuku（或 Root），手机重启后 Shizuku 服务要重新启动一次。
 
+![Agent 的副屏与你的主屏互不打扰](photo/muse-agent-vscreen-phone-control/connect.svg)
+
+*图：Agent-VScreen 官方仓库示意图（MIT），副屏与主屏互不打扰。*
+
 ## 安装：两个 App，卡在通知折叠
 
 手机上只装两个 App：Shizuku 和 Agent-VScreen，都从 GitHub Releases 下载 APK。不用装 Tailscale App，它内置了 Tailscale，而且不占用系统 VPN 槽位，我手机上的 Clash 可以照常开。
@@ -61,6 +65,10 @@ Shizuku 第一次启动走无线调试配对：连 Wi-Fi，开开发者选项和
 
 它在副屏里打开携程、点火车票、关掉元旦预约弹窗、把目的地从泉州改成厦门、点查询，几分钟后把车次、时间、价格和余票发回聊天，还附了副屏截图。整个过程我的主屏没被抢走，我照常刷手机。只查不买，这条边界先说好。
 
+![副屏里携程查询东莞到厦门火车票](photo/muse-agent-vscreen-phone-control/ctrip-test.svg)
+
+*图：实测截图，边缘的坐标刻度是 Agent 操作时用的定位网格。*
+
 ## 安全边界
 
 副屏隔离不等于账号隔离：副屏里的应用用的还是我登录好的账号和数据。所以边界要先划清：
@@ -69,6 +77,10 @@ Shizuku 第一次启动走无线调试配对：连 Wi-Fi，开开发者选项和
 - 发送、发布、购买、删除、改设置，先问我再做。
 - PIN、验证码、支付永远我自己来，Muse 只能把应用交回主屏等我操作。
 - 浏览器要小心：受保护名单挡不住浏览器里打开的银行网站。
+
+![按住接管、点一下交还、权限自己定](photo/muse-agent-vscreen-phone-control/control.svg)
+
+*图：Agent-VScreen 官方仓库示意图（MIT），接管、停止与权限档位。*
 
 ## 小结
 
