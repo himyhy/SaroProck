@@ -4,6 +4,7 @@ import "@styles/global.css";
 import "@styles/background.css";
 import "remixicon/fonts/remixicon.css";
 
+import BrandMark from "@components/layout/BrandMark.astro";
 import FloatingNav from "@components/layout/FloatingNav.astro";
 import Footer from "@components/layout/Footer.astro";
 import Header from "@components/layout/Header.astro";
@@ -132,18 +133,24 @@ const structuredDataList = [websiteSchema, breadcrumbSchema, structuredData]
     {keywords.length > 0 && <meta name="keywords" content={keywords.join(",")} />}
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href={canonicalURL} />
+    {showHero && (
+      <>
+        <link rel="preload" href="/fonts/hy/HYBrush.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/hy/HYNote.woff2" as="font" type="font/woff2" crossorigin />
+      </>
+    )}
 
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico?v=clover" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon.svg"
+      href="/favicon.svg?v=clover"
       media="(prefers-color-scheme: light)"
     />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-dark.svg"
+      href="/favicon-dark.svg?v=clover2"
       media="(prefers-color-scheme: dark)"
     />
 
@@ -186,18 +193,10 @@ const structuredDataList = [websiteSchema, breadcrumbSchema, structuredData]
           class="w-72 max-w-[80vw] sm:max-w-sm h-full bg-base-100 shadow-xl border-r border-base-content/10 flex flex-col drawer-panel overflow-hidden"
         >
           <div class="bg-base-200/60 backdrop-blur-sm border-b border-base-content/10 px-4 py-3 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ring-1 ring-fuchsia-400/20 shadow-sm bg-[linear-gradient(135deg,#7c3aed_0%,#a855f7_45%,#ec4899_100%)] text-white">
-                <svg viewBox="0 0 24 24" class="h-5.5 w-5.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M4.7 6.2V17.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M4.7 12.1C5.9 11.4 7.2 11.1 8.3 11.1C9.3 11.1 10 11.4 10.8 12.3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M11.2 6.3C11.1 10.2 11.2 14.1 11.2 17.9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M12.7 8.2C14.1 6.9 15.5 6.2 16.8 6.2C18.2 6.2 19 7 19 8.1C19 9.6 17.4 10.6 15.8 11.7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M15.8 11.7C16.8 12.7 17.5 14.1 17.5 17.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
+            <div class="flex items-center gap-3 min-w-0 min-h-10">
+              <BrandMark maskId="drawer-flower-hole" />
               <div class="min-w-0 leading-tight">
-                <p class="text-sm font-semibold tracking-tight">HY博客</p>
+                <p class="font-round text-sm font-bold tracking-tight">HY博客</p>
                 <p class="text-[11px] text-base-content/50 truncate">所有的为时已晚都是恰逢其时</p>
               </div>
             </div>
@@ -362,14 +361,14 @@ const structuredDataList = [websiteSchema, breadcrumbSchema, structuredData]
                       {item.href && !isLast ? (
                         <a
                           href={item.href}
-                          class="hover:text-primary transition-colors duration-200"
+                          class="whitespace-nowrap hover:text-primary transition-colors duration-200"
                         >
                           {item.label}
                         </a>
                       ) : (
                         <span
                           class:list={{
-                            "text-base-content/80 font-medium": isLast,
+                            "text-base-content/80 font-medium [overflow-wrap:anywhere]": isLast,
                           }}
                         >
                           {item.label}
@@ -458,8 +457,6 @@ const structuredDataList = [websiteSchema, breadcrumbSchema, structuredData]
       })();
     </script>
     <style is:inline>
-      /* 强制侧边栏即便在字体加载失败时也有基础显示 */
-      .drawer-panel { font-family: sans-serif; }
       /* 优化滚动条在国内旧版浏览器的表现 */
       .custom-scrollbar::-webkit-scrollbar { width: 4px; }
       .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }

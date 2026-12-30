@@ -70,15 +70,6 @@ body.topography .glass-header {
   -webkit-backdrop-filter: blur(14px);
 }
 
-/* 页头、菜单和页脚共用原有 HY 标记。 */
-.topography .ring-fuchsia-400\/20 {
-  color: var(--color-primary);
-  background: var(--mint-soft);
-  box-shadow: inset 0 0 0 1px var(--mint-line);
-  border-radius: .85rem;
-}
-
-.glass-header .bg-clip-text,
 .page-shell > footer .bg-clip-text {
   background: none;
   color: var(--ink);
@@ -99,41 +90,31 @@ body.topography .glass-header {
 #search-bar .search-input { opacity: 1; }
 #search-bar input::placeholder { color: var(--muted); }
 
-/* 首页原有的居中标题、简介和两个入口。 */
-.page-shell > section .animate-blob,
-.page-shell > section .blur-2xl {
-  background: none;
-  animation: none;
-  filter: none;
-}
-
-.page-shell > section h1 {
+.home-hero h1 {
   color: var(--ink);
-  filter: none;
   background: repeating-linear-gradient(
     -48deg, var(--mint-line) 0 .16em, var(--mint-soft) .16em .32em
-  ) calc(50% + .96em) 93% / 1.96em .24em no-repeat;
+  ) calc(50% + 1em) 94% / 2.04em .2em no-repeat;
 }
 
 @media (max-width: 640px) {
-  .page-shell > section p { text-wrap: pretty; }
   #main-content-grid main > section > header p { text-wrap: balance; }
 }
 
-.page-shell > section .rounded-full.border,
-.page-shell > section .btn-primary {
+.home-hero .rounded-full.border,
+.home-hero .btn-primary {
   color: var(--color-primary);
   background: var(--mint-soft);
   border-color: var(--mint-line);
 }
 
-.page-shell > section .btn-secondary {
+.home-hero .btn-secondary {
   color: var(--copy);
   background: var(--color-base-100);
   border-color: var(--line);
 }
 
-.page-shell > section .btn-soft:hover {
+.home-hero .btn-soft:hover {
   border-color: var(--mint);
   color: var(--color-primary);
   box-shadow: var(--card-shadow);

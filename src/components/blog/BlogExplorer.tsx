@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import PostTitleText from "./PostTitleText";
 
 type BlogPostMeta = {
   slug: string;
@@ -187,7 +188,7 @@ const BlogExplorer: React.FC<Props> = ({ posts }) => {
       <section className="bg-base-200/40 border border-base-content/10 rounded-2xl p-6 backdrop-blur-sm">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-3">
+            <h1 className="font-brush text-2xl tracking-wider flex items-center gap-3">
               <span className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/80 to-secondary/80 text-primary-content shadow-md">
                 <i className="ri-article-line text-lg" aria-hidden="true" />
               </span>
@@ -443,23 +444,26 @@ const BlogExplorer: React.FC<Props> = ({ posts }) => {
               >
                 <div className="flex flex-col h-full">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-xl font-semibold group-hover:text-primary transition-colors">
+                    <div className="min-w-0">
+                      <h3 className="post-title text-lg sm:text-xl group-hover:text-primary transition-colors">
                         <a href={post.url} className="stretched-link">
-                          {post.title}
+                          <PostTitleText title={post.title} />
                         </a>
                       </h3>
                       <p className="mt-2 text-sm text-base-content/70 leading-relaxed line-clamp-3">
                         {post.description}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-xl bg-primary/10 text-primary text-xs font-medium px-3 py-1">
+                    <time
+                      dateTime={post.pubDate}
+                      className="font-round tabular-nums shrink-0 rounded-xl bg-primary/10 text-primary text-xs font-semibold px-2 sm:px-3 py-1"
+                    >
                       {new Date(post.pubDate).toLocaleDateString("zh-CN", {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
                       })}
-                    </span>
+                    </time>
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2">

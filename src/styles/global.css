@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./typography.css";
 @plugin "daisyui";
 @plugin "@tailwindcss/typography";
 
@@ -30,7 +31,7 @@ pre {
 }
 
 code {
-  font-family: "Maple", monospace;
+  font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.5;
 }

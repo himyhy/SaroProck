@@ -36,10 +36,10 @@ const { post, isLastItem = false } = Astro.props;
           href={`/post/${post.id}`}
           class="flex items-center justify-between mb-3"
         >
-          <h3 class="font-medium text-sm text-base-content">
+          <h3 class="font-round font-semibold text-sm text-base-content">
             HY博客
           </h3>
-          <span class="text-xs text-base-content/60">{post.formattedDate}</span>
+          <span class="font-round tabular-nums text-xs text-base-content/60">{post.formattedDate}</span>
         </a>
 
         {post.reply && (

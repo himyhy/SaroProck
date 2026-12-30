@@ -1,0 +1,48 @@
+/* 中文装饰字只用于短标题和题记。正文与界面继续使用系统无衬线字体。 */
+@font-face {
+  font-family: "HY Brush";
+  src: url("/fonts/hy/HYBrush.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "HY Note";
+  src: url("/fonts/hy/HYNote.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "HY Round";
+  src: url("/fonts/hy/HYRound.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "HY Serif";
+  src: url("/fonts/hy/HYSerif.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-brush: "HY Brush", "HY Note", KaiTi, "Kaiti SC", serif;
+  --font-note: "HY Note", "LXGW WenKai", "Kaiti SC", KaiTi, var(--font-sans);
+  --font-round: "HY Round", var(--font-sans);
+  --font-editorial: "Noto Serif SC", "Source Han Serif SC", "HY Serif",
+    "Songti SC", STSong, SimSun, serif;
+  --font-mono: "Maple", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* MDX 的小标题与列表、详情页的文章标题使用同一套宋体。 */
+.post-body :where(h1, h2, h3, h4),
+.post-title {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.post-body :where(p, li) {
+  line-height: 1.85;
+}

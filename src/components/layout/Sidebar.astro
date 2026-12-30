@@ -69,8 +69,8 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
             </div>
           </div>
           <div>
-            <h3 class="font-semibold text-sm">{author}</h3>
-            <p class="font-semibold text-base-content/70 text-xs">Developer</p>
+            <h3 class="font-round font-bold text-sm">{author}</h3>
+            <p class="font-round font-semibold text-base-content/70 text-xs">Developer</p>
           </div>
         </div>
         <p class="text-base-content/70 text-xs mb-3 leading-relaxed">
@@ -134,7 +134,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
       ) : (
         <>
           <div class="bg-base-200/40 backdrop-blur-sm rounded-xl p-5 border border-base-content/5">
-            <h3 class="font-semibold text-base mb-4 flex items-center">
+            <h3 class="font-note text-lg mb-4 flex items-center">
               <i class="ri-article-line text-primary mr-2" />
               最新文章
             </h3>
@@ -147,7 +147,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
                   <h4 class="text-sm font-semibold line-clamp-2 group-hover:text-primary transition">
                     {post.data.title}
                   </h4>
-                  <time class="text-xs text-base-content/50 mt-1 block">
+                  <time class="font-round tabular-nums text-xs text-base-content/50 mt-1 block">
                     {post.data.pubDate.toLocaleDateString("zh-CN", {
                       year: "numeric",
                       month: "short",
@@ -167,7 +167,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
           </div>
 
           <div class="bg-base-200/40 backdrop-blur-sm rounded-xl p-5 border border-base-content/5">
-            <h3 class="font-semibold text-base mb-5 flex items-center">
+            <h3 class="font-note text-lg mb-5 flex items-center">
               <i class="ri-bar-chart-fill text-primary mr-2" />
               站点统计
             </h3>
@@ -177,7 +177,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
                   <i class="ri-article-line text-4xl text-primary/70" />
                 </div>
                 <div>
-                  <p class="text-2xl font-semibold leading-tight">
+                  <p class="font-round tabular-nums text-2xl font-bold leading-tight">
                     {stats.articles}
                   </p>
                   <p class="text-sm text-base-content/70">篇文章</p>
@@ -188,7 +188,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
                   <i class="ri-file-word-2-line text-4xl text-primary/70" />
                 </div>
                 <div>
-                  <p class="text-2xl font-semibold leading-tight">
+                  <p class="font-round tabular-nums text-2xl font-bold leading-tight">
                     {stats.words}
                   </p>
                   <p class="text-sm text-base-content/70">总字数</p>
@@ -197,7 +197,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
             </div>
           </div>
           <div class="bg-base-200/40 backdrop-blur-sm rounded-xl p-4 border border-base-content/5">
-            <h3 class="font-semibold text-base mb-5 flex items-center">
+            <h3 class="font-note text-lg mb-5 flex items-center">
               <i class="ri-contacts-book-line text-primary mr-2" />
               联系方式
             </h3>
