@@ -3,6 +3,7 @@ import type { AstroGlobal } from "astro";
 import * as cheerio from "cheerio";
 import type { ChannelInfo, TelegramPost } from "@/types";
 import { fetchTelegramHtml } from "./api";
+import { applyHdMediaToPosts, normalizeChannelName } from "./hdMedia";
 import { parsePost } from "./parser";
 
 function getEnv(Astro: any, name: string): string | undefined {
@@ -18,16 +19,38 @@ export async function getChannelFeed(
 ): Promise<ChannelInfo> {
   const html = await fetchTelegramHtml(Astro, options);
   const $ = cheerio.load(html);
-  const channel = getEnv(Astro, "CHANNEL")!;
+  const channel = normalizeChannelName(getEnv(Astro, "CHANNEL"));
+  const mediaCdnBase = getEnv(Astro, "TELEGRAM_MEDIA_CDN_BASE");
 
   const posts: TelegramPost[] = [];
 
   $(".tgme_channel_history .tgme_widget_message_wrap").each((_, wrap) => {
-    const postElement = $(wrap).find(".tgme_widget_message").get(0);
-    if (postElement) {
-      posts.push(parsePost(postElement, $, channel));
+    const msg = $(wrap).find(".tgme_widget_message");
+    const postElement = msg.get(0);
+    if (!postElement || msg.hasClass("service_message")) return;
+
+    const parsed = parsePost(postElement, $, channel);
+    const trimmedText = parsed.text.trim();
+    const isSystemNotice =
+      parsed.media.length === 0 &&
+      !parsed.linkPreview &&
+      !parsed.reply &&
+      (trimmedText.length === 0 ||
+        /^Channel (created|photo updated|photo removed|name was changed)/i.test(
+          trimmedText,
+        ));
+
+    if (!isSystemNotice) {
+      posts.push(parsed);
     }
   });
+
+  const orderedPosts = posts.reverse();
+  const upgradedPosts = await applyHdMediaToPosts(
+    orderedPosts,
+    channel,
+    mediaCdnBase,
+  );
 
   return {
     title: $(".tgme_channel_info_header_title")?.text() || "Telegram Channel",
@@ -49,7 +72,7 @@ export async function getChannelFeed(
           .replace(/\s/g, ""),
         10,
       ) || null,
-    posts: posts.reverse(),
+    posts: upgradedPosts,
   };
 }
 
@@ -62,10 +85,13 @@ export async function getPostById(
 ): Promise<TelegramPost | null> {
   const html = await fetchTelegramHtml(Astro, { id });
   const $ = cheerio.load(html);
-  const channel = getEnv(Astro, "CHANNEL")!;
+  const channel = normalizeChannelName(getEnv(Astro, "CHANNEL"));
+  const mediaCdnBase = getEnv(Astro, "TELEGRAM_MEDIA_CDN_BASE");
 
   const postElement = $(".tgme_widget_message").get(0);
   if (!postElement) return null;
 
-  return parsePost(postElement, $, channel);
+  const parsed = parsePost(postElement, $, channel);
+  const [upgraded] = await applyHdMediaToPosts([parsed], channel, mediaCdnBase);
+  return upgraded ?? parsed;
 }

@@ -3,28 +3,51 @@ import type { Element } from "domhandler";
 import type { LinkPreview, MediaFile, Reply, TelegramPost } from "@/types";
 import dayjs from "./dayjs-setup";
 
-function parseImages(item: Cheerio<Element>, $: CheerioAPI): MediaFile[] {
+function extractMessageIdFromHref(
+  href: string | undefined,
+  fallbackId: string,
+): string {
+  if (!href) return fallbackId;
+  const match = href.match(/\/(\d+)(?:\?|$)/);
+  return match?.[1] || fallbackId;
+}
+
+function parseImages(
+  item: Cheerio<Element>,
+  $: CheerioAPI,
+  fallbackPostId: string,
+): MediaFile[] {
   return item
     .find(".tgme_widget_message_photo_wrap")
     .map((_, photo) => {
-      const url = $(photo)
-        .attr("style")
-        ?.match(/url\(["'](.*?)["']/)?.[1];
-      return url ? { type: "image", url } : null;
+      const el = $(photo);
+      const url = el.attr("style")?.match(/url\(["'](.*?)["']/)?.[1];
+      const messageId = extractMessageIdFromHref(
+        el.attr("href"),
+        fallbackPostId,
+      );
+      return url ? { type: "image", url, messageId } : null;
     })
     .get()
     .filter(Boolean) as MediaFile[];
 }
 
-function parseVideos(item: Cheerio<Element>, $: CheerioAPI): MediaFile[] {
+function parseVideos(
+  item: Cheerio<Element>,
+  $: CheerioAPI,
+  fallbackPostId: string,
+): MediaFile[] {
   const videos: MediaFile[] = [];
   item.find(".tgme_widget_message_video_wrap video").each((_, video) => {
-    const url = $(video).attr("src");
+    const el = $(video);
+    const url = el.attr("src");
     if (url) {
+      const parentHref = el.closest("a").attr("href");
       videos.push({
         type: "video",
         url,
-        thumbnail: $(video).attr("poster") || undefined,
+        thumbnail: el.attr("poster") || undefined,
+        messageId: extractMessageIdFromHref(parentHref, fallbackPostId),
       });
     }
   });
@@ -200,8 +223,9 @@ export function parsePost(
     text: item.find(".tgme_widget_message_text").text() || "",
     htmlContent: (textElement.html() || "") + unsupportedMediaHtml,
     views: item.find(".tgme_widget_message_views").text() || "0",
-    media: [...parseImages(item, $), ...parseVideos(item, $)],
+    media: [...parseImages(item, $, id), ...parseVideos(item, $, id)],
     linkPreview: parseLinkPreview(item, $),
     reply: parseReply(item, $, channel),
+    postUrl: postLink,
   };
 }

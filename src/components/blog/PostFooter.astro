@@ -16,81 +16,73 @@ const displayHost =
   "本站";
 ---
 
-<footer class="mt-12 pt-8 border-t border-base-content/10">
+<footer class="mt-4">
   {
     ((tags && tags.length > 0) || (categories && categories.length > 0)) && (
-      <div class="mb-8 space-y-4">
-        {/* 分类区域 */}
-        {categories && categories.length > 0 && (
-          <div class="flex items-baseline gap-4">
-            <div class="flex items-center gap-2 text-base-content/80 shrink-0">
-              <i class="ri-folder-2-line" />
-              <h3 class="font-medium text-sm">分类</h3>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              {categories.map((category: string) => (
-                <div class="badge badge-lg badge-primary text-primary-content">
-                  {category}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 标签区域 */}
-        {tags && tags.length > 0 && (
-          <div class="flex items-baseline gap-4">
-            <div class="flex items-center gap-2 text-base-content/80 shrink-0">
-              <i class="ri-price-tag-3-line" />
-              <h3 class="font-medium text-sm">标签</h3>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              {tags.map((tag: string) => (
-                <div class="badge badge-lg badge-ghost">{tag}</div>
-              ))}
-            </div>
-          </div>
-        )}
+      <div class="mb-6 flex flex-wrap items-center gap-2">
+        {categories?.map((category: string) => (
+          <span class="inline-flex items-center gap-1 rounded-full bg-[var(--mint-soft)] border border-[var(--mint-line)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
+            <i class="ri-folder-2-line" aria-hidden="true" />
+            {category}
+          </span>
+        ))}
+        {tags?.map((tag: string) => (
+          <span class="inline-flex items-center gap-1 rounded-full bg-[var(--color-base-100)] border border-[var(--line)] px-3 py-1 text-xs text-[var(--copy)]">
+            <i class="ri-hashtag text-primary/70" aria-hidden="true" />
+            {tag}
+          </span>
+        ))}
       </div>
     )
   }
 
-  <div
-    class="relative bg-base-200/40 backdrop-blur-sm rounded-2xl p-6 text-sm text-base-content/80 leading-relaxed overflow-hidden border border-base-content/5"
-  >
+  <div class="copyright-stationery-card relative rounded-[1.5rem] border border-[var(--mint-line)] bg-[var(--color-base-100)] overflow-hidden shadow-[var(--card-shadow)]">
     <i
-      class="ri-creative-commons-fill absolute -right-8 -bottom-24 text-[180px] text-base-content/5 pointer-events-none"
+      class="ri-creative-commons-fill absolute -right-6 -bottom-16 text-[168px] text-[var(--mint)]/14 pointer-events-none select-none"
+      aria-hidden="true"
     ></i>
 
-    <div class="relative z-10">
+    <div class="relative z-10 p-5 sm:p-6 text-sm text-base-content/80 leading-relaxed space-y-2">
+      <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-[var(--color-primary)] uppercase">
+        <span class="mint-stripe-mark" aria-hidden="true" />
+        <span>版权与许可</span>
+      </div>
       <p>
-        <strong>版权声明：</strong>本文作者为 <strong>{author}</strong
-        >，首发于<a
+        本文作者为 <strong class="text-base-content">{author}</strong>，首发于<a
           id="post-origin"
           href={originUrl}
           class="link link-primary mx-1"
           data-fallback-host={displayHost}
         >
           {displayHost}
-        </a
-        >。
+        </a>。
       </p>
-      <p class="mt-2 flex items-start gap-2">
-        <i class="ri-creative-commons-line"></i>
-        <span
-          >遵循 <a
-            href="http://creativecommons.org/licenses/by-nc-sa/4.0/"
+      <p class="flex items-start gap-1.5 text-xs sm:text-sm text-base-content/70">
+        <i class="ri-creative-commons-line mt-0.5 text-primary" aria-hidden="true"></i>
+        <span>
+          遵循 <a
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
             target="_blank"
             rel="noopener noreferrer"
-            class="link link-primary">CC BY-NC-SA 4.0</a
-          > 许可协议。转载请注明出处！</span
-        >
+            class="link link-primary"
+          >CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。
+        </span>
       </p>
+    </div>
+
+    <div class="relative z-10 px-5 sm:px-6 py-3 bg-[var(--mint-soft)]/70 border-t border-dashed border-[var(--mint-line)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-primary)]">
+      <span class="font-note text-sm flex items-center gap-1.5">
+        <i class="ri-leaf-line" aria-hidden="true"></i>
+        <span>感谢你的停留与阅读，欢迎在下方评论区留下一段脚印</span>
+      </span>
+      <a href="/guestbook" class="inline-flex items-center gap-1 font-medium hover:underline">
+        <span>去留言板逛逛</span>
+        <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+      </a>
     </div>
   </div>
 
   <script>
-    // In static builds `Astro.site` is fixed. Use the real runtime domain in the browser.
     const originLink = document.getElementById("post-origin");
     if (originLink && window?.location) {
       originLink.setAttribute("href", window.location.origin);

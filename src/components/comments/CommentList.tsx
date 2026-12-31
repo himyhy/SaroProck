@@ -46,16 +46,24 @@ const CommentList: React.FC<Props> = ({
   if (comments.length === 0) {
     if (displayMode === "full") {
       return (
-        <p className="text-center text-base-content/70 my-24">
-          还没有评论，快来抢占沙发吧！
-        </p>
+        <div className="text-center text-base-content/60 my-10 py-6 font-note text-sm flex flex-col items-center gap-2">
+          <i
+            className="ri-leaf-line text-xl text-primary/50"
+            aria-hidden="true"
+          />
+          <p>还没有评论，快来抢占沙发吧～</p>
+        </div>
       );
     }
     if (displayMode === "guestbook") {
       return (
-        <p className="text-center text-base-content/70 my-24">
-          还没有留言，快来留下第一张卡片吧！
-        </p>
+        <div className="text-center text-base-content/60 my-12 py-6 font-note text-sm flex flex-col items-center gap-2">
+          <i
+            className="ri-leaf-line text-xl text-primary/50"
+            aria-hidden="true"
+          />
+          <p>还没有留言，快来留下第一张卡片吧～</p>
+        </div>
       );
     }
     return null;
@@ -63,7 +71,7 @@ const CommentList: React.FC<Props> = ({
 
   if (displayMode === "guestbook") {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
         {comments.map((comment) => (
           <CommentItem
             key={comment.id}
@@ -78,7 +86,7 @@ const CommentList: React.FC<Props> = ({
   }
 
   return (
-    <div className={`space-y-2 ${displayMode === "full" ? "mt-8" : "mt-4"}`}>
+    <div className={`space-y-3 ${displayMode === "full" ? "mt-6" : "mt-4"}`}>
       {comments.map((comment) => (
         <CommentItem
           key={comment.id}

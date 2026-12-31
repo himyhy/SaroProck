@@ -5,36 +5,86 @@ import type { MediaFile } from "@/types";
 interface Props {
   media: MediaFile[];
   postId: string; // 用来创建唯一的模态框 ID
+  postUrl?: string; // Telegram 原帖地址
 }
-const { media, postId } = Astro.props;
+const { media, postId, postUrl } = Astro.props;
 
 if (!media || media.length === 0) return null;
 
-// 取第一张图作为预览封面
-const coverImage = (media[0].thumbnail || media[0].url).replace(
-  /https:\/\/(cdn\d+\.telesco\.pe|cdn\d+\.cdn-telegram\.org)/g,
-  "https://tg-proxy.031003.xyz/$&",
-);
+const proxyMediaUrl = (url: string) =>
+  url.replace(
+    /https:\/\/(cdn\d+\.telesco\.pe|cdn\d+\.cdn-telegram\.org)/g,
+    "https://tg-proxy.031003.xyz/$&",
+  );
+
+const visibleMedia = media.slice(0, 4);
+const extraCount = Math.max(0, media.length - visibleMedia.length);
+const isSingle = media.length === 1;
+const singleItem = media[0];
+const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
 ---
 
-<div class="media-preview-card not-prose mt-3">
-  <button
-    class="relative w-full h-36 rounded-xl overflow-hidden border border-base-content/10"
-    onclick={`document.getElementById('viewer-${postId}').showModal()`}
-    aria-label={`查看全部 ${media.length} 个媒体文件`}
-  >
-    <img
-      src={coverImage}
-      alt="媒体预览"
-      class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-    />
-    <div
-      class="absolute inset-0 bg-black/30 hover:bg-black/40 cursor-zoom-in transition-colors duration-300 flex flex-col items-center justify-center text-white"
-    >
-      <i class="ri-image-2-line text-4xl"></i>
-      <span class="text-sm font-medium mt-1">共 {media.length} 个媒体文件</span>
-    </div>
-  </button>
+<div class="media-preview-card not-prose mt-3" data-gallery-root={postId}>
+  {
+    isSingle ? (
+      <button
+        type="button"
+        class="group/media relative inline-block max-w-full sm:max-w-[460px] rounded-2xl overflow-hidden border border-[var(--line)] bg-[var(--color-base-200)]/60 cursor-zoom-in align-top transition-shadow duration-200 hover:shadow-[var(--card-shadow)]"
+        data-open-index="0"
+        aria-label={singleItem.type === "video" ? "播放视频" : "查看大图"}
+      >
+        <img
+          src={singleCover}
+          alt={singleItem.alt || "媒体预览"}
+          loading="lazy"
+          decoding="async"
+          class="block max-w-full max-h-[340px] w-auto h-auto object-contain transition-transform duration-300 group-hover/media:scale-[1.02]"
+        />
+        <span
+          class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md border border-white/15 transition-transform duration-200 group-hover/media:scale-105"
+        >
+          <i
+            class={singleItem.type === "video" ? "ri-play-circle-line text-xs" : "ri-zoom-in-line text-xs"}
+            aria-hidden="true"
+          />
+          <span>{singleItem.type === "video" ? "播放视频" : "查看大图"}</span>
+        </span>
+      </button>
+    ) : (
+      <div class="grid grid-cols-2 gap-2 max-w-[600px]">
+        {visibleMedia.map((item, idx) => {
+          const thumb = proxyMediaUrl(item.thumbnail || item.url);
+          const isLastWithMore = idx === visibleMedia.length - 1 && extraCount > 0;
+          return (
+            <button
+              type="button"
+              class="group/media relative block w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--line)] bg-[var(--color-base-200)]/60 cursor-zoom-in transition-shadow duration-200 hover:shadow-[var(--card-shadow)]"
+              data-open-index={idx}
+              aria-label={`查看第 ${idx + 1} 个媒体文件（共 ${media.length} 个）`}
+            >
+              <img
+                src={thumb}
+                alt={item.alt || `媒体预览 ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover/media:scale-[1.03]"
+              />
+              {item.type === "video" && !isLastWithMore && (
+                <span class="absolute bottom-2 right-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/60 text-white backdrop-blur-md border border-white/15">
+                  <i class="ri-play-fill text-sm" aria-hidden="true" />
+                </span>
+              )}
+              {isLastWithMore && (
+                <span class="absolute inset-0 bg-black/45 backdrop-blur-[1px] flex items-center justify-center text-white font-round font-bold text-lg">
+                  +{extraCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    )
+  }
 </div>
 
 <dialog id={`viewer-${postId}`} class="modal p-0 bg-black/80 backdrop-blur-sm">
@@ -42,50 +92,78 @@ const coverImage = (media[0].thumbnail || media[0].url).replace(
     class="modal-box w-full max-w-full h-screen max-h-screen rounded-none bg-transparent shadow-none p-4 md:p-8 flex flex-col"
   >
     <div
-      class="flex-shrink-0 text-white flex justify-between items-center mb-4 z-20"
+      class="flex-shrink-0 text-white flex justify-between items-center mb-4 z-20 gap-3"
     >
-      <div class="text-sm">
-        <span class="slide-counter-current">1</span> / <span
-          class="slide-counter-total">{media.length}</span
+      <div class="flex items-center gap-2 text-sm font-round tabular-nums">
+        <span>
+          <span class="slide-counter-current">1</span> / <span
+            class="slide-counter-total">{media.length}</span
+          >
+        </span>
+        <span
+          class="slide-hd-badge hidden rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 text-[11px] font-semibold"
         >
+          HD
+        </span>
       </div>
-      <form method="dialog">
-        <button class="btn btn-ghost btn-circle">
-          <i class="ri-close-line text-2xl"></i>
-        </button>
-      </form>
+      <div class="flex items-center gap-1.5">
+        {
+          postUrl && (
+            <a
+              href={postUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-xs text-white/90 transition-colors"
+            >
+              <i class="ri-telegram-line text-sm" aria-hidden="true" />
+              <span>在 Telegram 查看</span>
+              <i class="ri-external-link-line text-xs opacity-75" aria-hidden="true" />
+            </a>
+          )
+        }
+        <form method="dialog">
+          <button class="btn btn-ghost btn-circle text-white" aria-label="关闭预览">
+            <i class="ri-close-line text-2xl"></i>
+          </button>
+        </form>
+      </div>
     </div>
 
     <div class="relative flex-grow flex items-center justify-center min-h-0">
-      <div class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-20">
-        <button class="btn btn-ghost btn-circle viewer-prev">
-          <i class="ri-arrow-left-s-line text-4xl text-white"></i>
-        </button>
-      </div>
+      {
+        media.length > 1 && (
+          <div class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-20">
+            <button type="button" class="btn btn-ghost btn-circle viewer-prev" aria-label="上一张">
+              <i class="ri-arrow-left-s-line text-4xl text-white"></i>
+            </button>
+          </div>
+        )
+      }
 
       <div
-        class="w-full h-full flex items-center justify-center overflow-hidden"
+        class="viewer-stage w-full h-full flex items-center justify-center overflow-hidden"
       >
         {
           media.map((item, index) => (
             <div
               class="media-slide w-full h-full flex-shrink-0 items-center justify-center"
               data-index={index}
+              data-is-hd={item.isHd ? "true" : "false"}
               style="display: none;"
             >
               {item.type === "image" ? (
                 <img
-                  src={item.url.replace(/https:\/\/(cdn\d+\.telesco\.pe|cdn\d+\.cdn-telegram\.org)/g, 'https://tg-proxy.031003.xyz/$&')}
+                  src={proxyMediaUrl(item.url)}
                   alt={item.alt || "Image content"}
-                  class="max-w-full max-h-full object-contain"
+                  class="lightbox-img max-w-full max-h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-200"
                 />
               ) : (
                 <video
-                  src={item.url.replace(/https:\/\/(cdn\d+\.telesco\.pe|cdn\d+\.cdn-telegram\.org)/g, 'https://tg-proxy.031003.xyz/$&')}
+                  src={proxyMediaUrl(item.url)}
                   controls
                   preload="metadata"
                   playsinline
-                  class="max-w-full max-h-full"
+                  class="max-w-full max-h-full rounded-lg"
                 />
               )}
             </div>
@@ -93,36 +171,56 @@ const coverImage = (media[0].thumbnail || media[0].url).replace(
         }
       </div>
 
-      <div class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-20">
-        <button class="btn btn-ghost btn-circle viewer-next">
-          <i class="ri-arrow-right-s-line text-4xl text-white"></i>
-        </button>
-      </div>
+      {
+        media.length > 1 && (
+          <div class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-20">
+            <button type="button" class="btn btn-ghost btn-circle viewer-next" aria-label="下一张">
+              <i class="ri-arrow-right-s-line text-4xl text-white"></i>
+            </button>
+          </div>
+        )
+      }
     </div>
   </div>
 </dialog>
 
 <script define:vars={{ postId, mediaCount: media.length }} is:inline>
+  const root = document.querySelector(`[data-gallery-root="${postId}"]`);
   const dialog = document.getElementById(`viewer-${postId}`);
   if (dialog) {
     const slides = dialog.querySelectorAll(".media-slide");
     const prevBtn = dialog.querySelector(".viewer-prev");
     const nextBtn = dialog.querySelector(".viewer-next");
     const currentCounter = dialog.querySelector(".slide-counter-current");
+    const hdBadge = dialog.querySelector(".slide-hd-badge");
     let currentIndex = 0;
+
+    const resetZoom = () => {
+      dialog.querySelectorAll(".lightbox-img").forEach((img) => {
+        if (img instanceof HTMLElement) {
+          img.dataset.zoomed = "false";
+          img.style.transform = "";
+          img.style.cursor = "zoom-in";
+        }
+      });
+    };
 
     const showSlide = (index) => {
       currentIndex = (index + mediaCount) % mediaCount;
+      resetZoom();
 
       slides.forEach((slide, i) => {
         if (i === currentIndex) {
           slide.style.display = "flex";
+          if (hdBadge) {
+            const isHd = slide.getAttribute("data-is-hd") === "true";
+            hdBadge.classList.toggle("hidden", !isHd);
+          }
           const video = slide.querySelector("video");
           if (video)
             video.play().catch(() => console.log("Autoplay prevented"));
         } else {
           slide.style.display = "none";
-          // 暂停其他视频
           const video = slide.querySelector("video");
           if (video) video.pause();
         }
@@ -130,8 +228,34 @@ const coverImage = (media[0].thumbnail || media[0].url).replace(
       if (currentCounter) currentCounter.textContent = currentIndex + 1;
     };
 
-    dialog.addEventListener("show", () => {
-      showSlide(0);
+    dialog.querySelectorAll(".lightbox-img").forEach((img) => {
+      img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!(img instanceof HTMLElement)) return;
+        const zoomed = img.dataset.zoomed === "true";
+        img.dataset.zoomed = zoomed ? "false" : "true";
+        img.style.transform = zoomed ? "" : "scale(1.6)";
+        img.style.cursor = zoomed ? "zoom-in" : "zoom-out";
+      });
+    });
+
+    root?.querySelectorAll("[data-open-index]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number.parseInt(btn.getAttribute("data-open-index") || "0", 10);
+        showSlide(Number.isNaN(idx) ? 0 : idx);
+        dialog.showModal();
+      });
+    });
+
+    dialog.addEventListener("click", (e) => {
+      if (
+        e.target === dialog ||
+        (e.target instanceof HTMLElement &&
+          (e.target.classList.contains("media-slide") ||
+            e.target.classList.contains("viewer-stage")))
+      ) {
+        dialog.close();
+      }
     });
 
     dialog.addEventListener("close", () => {

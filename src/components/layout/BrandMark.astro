@@ -52,8 +52,8 @@ const { maskId } = Astro.props;
     .hy-brand-icon {
       --clover: var(--mint);
       color: var(--ink);
-      background-color: transparent;
-      border-color: transparent;
+      background-color: color-mix(in srgb, var(--mint-soft) 75%, var(--color-base-100));
+      border-color: var(--mint-line);
     }
   }
 </style>

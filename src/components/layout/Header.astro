@@ -12,18 +12,27 @@ const { siteTitle, navLinks = [], currentPath, mobileDrawerId } = Astro.props;
 ---
 
 <header
-  class="glass-header sticky top-0 z-50 backdrop-blur-lg no-print"
+  id="site-header"
+  class="glass-header sticky top-0 z-50 no-print"
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex items-center justify-between h-14">
-      <div class="flex items-center space-x-3">
+    <div class="flex items-center justify-between h-14 gap-2">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          class="hy-menu-btn inline-flex md:hidden items-center justify-center"
+          aria-label="打开导航菜单"
+          aria-controls={mobileDrawerId}
+          aria-haspopup="dialog"
+          onclick={`document.getElementById('${mobileDrawerId}')?.showModal?.();`}
+        >
+          <i class="ri-menu-2-line text-lg" aria-hidden="true"></i>
+        </button>
+
         <a
           href="/"
           class="hy-brand"
-          aria-label={`${siteTitle}，打开导航`}
-          aria-controls={mobileDrawerId}
-          aria-haspopup="dialog"
-          onclick={`event.preventDefault(); document.getElementById('${mobileDrawerId}')?.showModal?.();`}
+          aria-label={`${siteTitle} 首页`}
         >
           <BrandMark maskId="nav-flower-hole" />
           <span class="hy-brand-title font-round hidden md:block">{siteTitle}</span>
@@ -66,12 +75,69 @@ const { siteTitle, navLinks = [], currentPath, mobileDrawerId } = Astro.props;
   </div>
 </header>
 
+<script>
+  const header = document.getElementById("site-header");
+  if (header) {
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+
+    const updateHeaderVisibility = () => {
+      const currentY = window.scrollY;
+      const searchFocused = Boolean(
+        document.activeElement?.closest("#search-bar, #search-results-dropdown"),
+      );
+      const dropdownOpen = Boolean(
+        document.querySelector("#search-results-dropdown:not(.hidden)"),
+      );
+
+      if (currentY <= 80 || searchFocused || dropdownOpen) {
+        header.classList.remove("is-hidden");
+      } else if (currentY > 140 && currentY - lastScrollY > 8) {
+        header.classList.add("is-hidden");
+      } else if (lastScrollY - currentY > 6) {
+        header.classList.remove("is-hidden");
+      }
+
+      lastScrollY = currentY;
+      ticking = false;
+    };
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateHeaderVisibility);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>
+
 <style>
   .hy-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     text-decoration: none;
+  }
+
+  .hy-menu-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--ink, #303953);
+    background: color-mix(in srgb, var(--color-base-100, #fff) 75%, transparent);
+    border: 1px solid var(--mint-line, #c4e9dd);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .hy-menu-btn:hover {
+    color: var(--color-primary, #247966);
+    border-color: var(--mint, #82d2b8);
+    background: var(--color-base-100, #fff);
   }
 
   .hy-brand-title {
@@ -82,29 +148,26 @@ const { siteTitle, navLinks = [], currentPath, mobileDrawerId } = Astro.props;
   }
 
   .glass-header {
-    background: linear-gradient(
-      135deg,
-      rgba(250, 245, 255, 0.36) 0%,
-      rgba(245, 240, 255, 0.28) 45%,
-      rgba(240, 244, 255, 0.24) 100%
-    );
-    border-bottom: 0;
-    box-shadow: 0 6px 18px rgba(217, 70, 239, 0.025);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+  }
+
+  .glass-header.is-hidden {
+    transform: translateY(calc(-100% - 0.75rem));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-header {
+      transition: none;
+    }
   }
 
   @media (prefers-color-scheme: dark) {
-    .hy-brand-title { color: var(--ink); }
-
-    .glass-header {
-      background: linear-gradient(
-        135deg,
-        rgba(28, 16, 45, 0.34) 0%,
-        rgba(33, 24, 56, 0.28) 45%,
-        rgba(24, 30, 58, 0.24) 100%
-      );
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    .hy-brand-title {
+      color: var(--ink);
     }
   }
 </style>

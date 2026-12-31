@@ -70,10 +70,10 @@ const BlogLikeButton: React.FC<Props> = ({ postId }) => {
         const x = (rect.left + rect.right) / 2 / window.innerWidth;
         const y = (rect.top + rect.bottom) / 2 / window.innerHeight;
         confetti({
-          particleCount: 100,
+          particleCount: 80,
           spread: 70,
           origin: { x, y },
-          colors: ["#fb7185", "#fda4af", "#ffedd5"],
+          colors: ["#82d2b8", "#fb7185", "#fda4af", "#fde68a"],
         });
       }
     }
@@ -104,8 +104,8 @@ const BlogLikeButton: React.FC<Props> = ({ postId }) => {
   };
 
   const buttonStateClasses = hasLiked
-    ? "btn-primary ring-primary/40"
-    : "border-base-content/20";
+    ? "like-pill-btn is-liked"
+    : "like-pill-btn";
 
   const formatLargeCount = (count: number) => {
     if (count < 1000) return count.toString();
@@ -113,39 +113,30 @@ const BlogLikeButton: React.FC<Props> = ({ postId }) => {
     if (k < 10) return `${k.toFixed(1)}k`;
     return `${Math.floor(k)}k`;
   };
-  if (isLoading) return <div className="skeleton w-32 h-16 rounded-full" />;
+  if (isLoading) return <div className="skeleton w-36 h-12 rounded-full" />;
 
   return (
     <button
       type="button"
       ref={buttonRef}
-      className={`btn btn-lg rounded-full shadow-lg transition-all duration-300 ease-in-out hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 ${buttonStateClasses} ${
+      className={`inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-sm sm:text-base font-semibold cursor-pointer select-none transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95 focus:outline-none ${buttonStateClasses} ${
         isClicked ? "animate-like-pulse" : ""
       }`}
       onClick={handleClick}
       disabled={isSubmitting}
-      aria-label="点赞文章"
+      aria-label={hasLiked ? "取消点赞" : "喜欢这篇文章"}
+      aria-pressed={hasLiked}
     >
-      <div className="flex items-center justify-center gap-3">
-        <i
-          className={`${hasLiked ? "ri-heart-fill" : "ri-heart-line"} text-3xl transition-transform duration-200`}
-        />
-        {likeCount > 0 &&
-          (likeCount < 1000 ? (
-            <span className="countdown font-mono text-xl">
-              <span
-                style={{ "--value": likeCount } as React.CSSProperties}
-                aria-live="polite"
-              >
-                {likeCount}
-              </span>
-            </span>
-          ) : (
-            <span className="text-xl font-bold">
-              {formatLargeCount(likeCount)}
-            </span>
-          ))}
-      </div>
+      <i
+        className={`${hasLiked ? "ri-heart-3-fill" : "ri-heart-3-line"} text-xl transition-transform duration-200`}
+        aria-hidden="true"
+      />
+      <span>{hasLiked ? "已喜欢" : "喜欢"}</span>
+      {likeCount > 0 && (
+        <span className="like-pill-count font-round tabular-nums text-xs sm:text-sm px-2 py-0.5 rounded-full">
+          {formatLargeCount(likeCount)}
+        </span>
+      )}
     </button>
   );
 };

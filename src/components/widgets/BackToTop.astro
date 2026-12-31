@@ -5,13 +5,25 @@
 <button
   id="back-to-top-btn"
   type="button"
-  class="fixed bottom-6 right-6 md:bottom-8 md:right-8 w-12 h-12 bg-primary text-primary-content rounded-full shadow-lg opacity-0 pointer-events-none transform translate-y-4 transition-all duration-300 hover:scale-110 hover:shadow-xl z-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 no-print"
+  class="group fixed bottom-4 right-4 md:bottom-8 md:right-8 w-10 h-10 md:w-12 md:h-12 bg-primary text-primary-content rounded-full shadow-lg opacity-0 pointer-events-none transform translate-y-4 transition-all duration-300 hover:scale-110 hover:shadow-xl z-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 no-print overflow-visible"
   aria-label="回到顶部"
 >
+  <span class="btt-clover-peek pointer-events-none" aria-hidden="true">
+    <svg viewBox="0 0 44 26" width="34" height="20" fill="none">
+      <ellipse cx="14" cy="9" rx="5.5" ry="7.5" transform="rotate(-24 14 9)" fill="var(--mint)" />
+      <ellipse cx="30" cy="9" rx="5.5" ry="7.5" transform="rotate(24 30 9)" fill="var(--mint)" />
+      <path d="M11 24 C11 13.5, 33 13.5, 33 24 Z" fill="var(--mint-soft)" stroke="var(--mint)" stroke-width="1.6" />
+      <circle cx="18.2" cy="18.5" r="1.35" fill="var(--ink)" />
+      <circle cx="25.8" cy="18.5" r="1.35" fill="var(--ink)" />
+      <ellipse cx="14.8" cy="20.4" rx="1.8" ry="1" fill="#fda4af" opacity="0.85" />
+      <ellipse cx="29.2" cy="20.4" rx="1.8" ry="1" fill="#fda4af" opacity="0.85" />
+      <path d="M20.4 20.3 Q22 21.8 23.6 20.3" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round" fill="none" />
+    </svg>
+  </span>
   <div class="relative w-full h-full flex items-center justify-center">
     <i class="ri-arrow-up-line text-base md:text-lg z-10"></i>
     <div class="absolute inset-0">
-      <svg class="w-full h-full transform -rotate-90" width="48" height="48">
+      <svg class="w-full h-full transform -rotate-90" viewBox="0 0 48 48" width="48" height="48">
         <circle
           class="text-primary-content/30"
           stroke="currentColor"
@@ -127,3 +139,18 @@
     new BackToTop();
   });
 </script>
+
+<style>
+  .btt-clover-peek {
+    position: absolute;
+    bottom: calc(100% - 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(2px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: -1;
+  }
+
+  #back-to-top-btn:hover .btt-clover-peek {
+    transform: translateX(-50%) translateY(-3px) rotate(-5deg);
+  }
+</style>

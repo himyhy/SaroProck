@@ -11,56 +11,83 @@ const parts = siteDescription.split(/\s+(?=这里)|(?<=，)(?=也有)|(?<=；)/u
 ---
 
 <section class="home-hero relative no-print" aria-labelledby="home-title">
-  <div class="w-full max-w-5xl px-4 text-center">
-    <div class="hero-badge font-round font-bold inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs tracking-[0.22em] mb-6">
-      <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
-      HY BLOG
-    </div>
-
-    <h1 id="home-title" class="font-brush text-[clamp(2.5rem,5.5vw,4rem)] leading-[1.2] tracking-[0.08em] mb-5">
-      时光碎片
-    </h1>
-    <p class="hero-intro font-note mb-10">
-      <span class="sr-only">{siteDescription}</span>
-      <span class="typewriter" aria-hidden="true">
-        {parts.map((part) => <span class="phrase"><span>{part}</span></span>)}
+  <div class="w-full max-w-3xl px-4">
+    <div class="hero-card relative mx-auto px-6 py-9 sm:px-12 sm:py-12 text-center">
+      <span class="hero-sticker" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="22" height="22" fill="none">
+          <g fill="currentColor" transform="translate(20, 19)">
+            <path d="M 0 -1.5 C 5.2 -4, 5.6 -9.6, 0 -12.8 C -5.6 -9.6, -5.2 -4, 0 -1.5 Z" transform="rotate(-35)" />
+            <path d="M 0 -1.5 C 5.2 -4, 5.6 -9.6, 0 -12.8 C -5.6 -9.6, -5.2 -4, 0 -1.5 Z" transform="rotate(55)" />
+            <path d="M 0 -1.5 C 5.2 -4, 5.6 -9.6, 0 -12.8 C -5.6 -9.6, -5.2 -4, 0 -1.5 Z" transform="rotate(145)" />
+            <path d="M 0 -1.5 C 5.2 -4, 5.6 -9.6, 0 -12.8 C -5.6 -9.6, -5.2 -4, 0 -1.5 Z" transform="rotate(235)" />
+            <circle cx="0" cy="0" r="2.2" fill="var(--color-base-100)" />
+          </g>
+        </svg>
       </span>
-    </p>
 
-    <div class="flex justify-center gap-4" transition:animate="fade">
-      <a
-        href="/blog"
-        class="btn btn-primary btn-soft flex items-center gap-2 rounded-xl"
-      >
-        <Icon name="ri:article-line" class="w-5 h-5" />
-        博客文章
-      </a>
-      <a
-        href="/guestbook"
-        class="btn btn-secondary btn-soft flex items-center gap-2 rounded-xl"
-      >
-        <Icon name="ri:message-3-line" class="w-5 h-5" />
-        留言记录
-      </a>
-    </div>
+      <div class="relative z-10 flex flex-col items-center">
+        <div class="hero-avatar-frame mb-5">
+          <img
+            src="/avatar.webp"
+            alt="HY 头像"
+            width="88"
+            height="88"
+            class="w-20 h-20 sm:w-[5.5rem] sm:h-[5.5rem] rounded-[1.1rem] object-cover"
+          />
+        </div>
 
-    <div
-      class="hero-meta mt-10 md:mt-12 flex items-center justify-center space-x-6 text-sm text-base-content/60"
-      transition:animate="fade"
-    >
-      <div class="flex items-center space-x-2">
-        <Icon name="ri:map-pin-line" class="w-4 h-4 text-primary" />
-        <span>数字世界</span>
-      </div>
-      <div class="flex items-center space-x-2">
-        <Icon name="ri:time-line" class="w-4 h-4 text-primary" />
-        <span>持续更新</span>
+        <div class="hero-badge font-round font-bold inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs tracking-[0.22em] mb-4">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+          HY BLOG
+        </div>
+
+        <h1 id="home-title" class="font-brush text-[clamp(2.35rem,5.2vw,3.75rem)] leading-[1.2] tracking-[0.08em] mb-4">
+          时光碎片
+        </h1>
+        <p class="hero-intro font-note mb-8 max-w-2xl">
+          <span class="sr-only">{siteDescription}</span>
+          <span class="typewriter" aria-hidden="true">
+            {parts.map((part) => <span class="phrase"><span>{part}</span></span>)}
+          </span>
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3 sm:gap-4" transition:animate="fade">
+          <a
+            href="/blog"
+            class="btn btn-primary btn-soft flex items-center gap-2 rounded-full px-6"
+          >
+            <Icon name="ri:article-line" class="w-4 h-4 sm:w-5 sm:h-5" />
+            博客文章
+          </a>
+          <a
+            href="/guestbook"
+            class="btn btn-secondary btn-soft flex items-center gap-2 rounded-full px-6"
+          >
+            <Icon name="ri:message-3-line" class="w-4 h-4 sm:w-5 sm:h-5" />
+            留言记录
+          </a>
+        </div>
+
+        <div
+          class="hero-meta mt-7 sm:mt-8 flex items-center justify-center gap-5 text-xs sm:text-sm text-base-content/60"
+          transition:animate="fade"
+        >
+          <div class="flex items-center gap-1.5">
+            <Icon name="ri:map-pin-line" class="w-4 h-4 text-primary" />
+            <span>数字世界</span>
+          </div>
+          <span class="w-1 h-1 rounded-full bg-primary/40" aria-hidden="true"></span>
+          <div class="flex items-center gap-1.5">
+            <Icon name="ri:time-line" class="w-4 h-4 text-primary" />
+            <span>持续更新</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <a class="scroll-down" href="#main-content-grid" aria-label="向下浏览拾荒笔记">
-    <Icon name="ri:arrow-down-s-line" class="size-9" aria-hidden="true" />
+    <Icon name="ri:arrow-down-s-line" class="size-8 sm:size-9" aria-hidden="true" />
   </a>
 </section>
 
@@ -118,18 +145,17 @@ const parts = siteDescription.split(/\s+(?=这里)|(?<=，)(?=也有)|(?<=；)/u
   .home-hero {
     display: grid;
     place-items: center;
-    /* 顶部导航高 3.5rem，底部多留出同样的空间让正文在整屏居中。 */
     min-height: calc(100vh - 3.5rem);
     min-height: calc(100svh - 3.5rem);
-    padding-block: 3rem 6.5rem;
+    padding-block: 2.25rem 4.75rem;
   }
 
   .hero-intro {
     color: var(--copy);
-    font-size: clamp(0.875rem, 4.65vw, 1.4rem);
+    font-size: clamp(0.9rem, 3.6vw, 1.25rem);
     letter-spacing: 0.015em;
-    line-height: 1.65;
-    min-height: 1.65em;
+    line-height: 1.75;
+    min-height: 1.75em;
     text-wrap: balance;
   }
 
@@ -153,7 +179,7 @@ const parts = siteDescription.split(/\s+(?=这里)|(?<=，)(?=也有)|(?<=；)/u
 
   .scroll-down {
     position: absolute;
-    bottom: max(2rem, env(safe-area-inset-bottom));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
     width: 2.75rem;
@@ -167,13 +193,27 @@ const parts = siteDescription.split(/\s+(?=这里)|(?<=，)(?=也有)|(?<=；)/u
   .scroll-down:is(:hover, :focus-visible) { color: var(--color-primary); }
   .home-hero ~ :global(#main-content-grid) { scroll-margin-top: 3.5rem; }
 
+  @media (max-width: 640px) {
+    .home-hero {
+      min-height: auto;
+      padding-block: 1.75rem 3.25rem;
+    }
+
+    .scroll-down {
+      bottom: 0.25rem;
+    }
+  }
+
   @media (max-height: 540px) {
-    .home-hero { padding-block: 0.5rem 3.5rem; }
+    .home-hero {
+      min-height: auto;
+      padding-block: 1rem 3rem;
+    }
     .hero-badge { margin-bottom: 0.625rem; }
     #home-title { font-size: clamp(2rem, 10vh, 2.75rem); margin-bottom: 0.5rem; }
     .hero-intro { font-size: 1rem; line-height: 1.5; margin-bottom: 0.875rem; }
     .hero-meta { margin-top: 0.75rem; }
-    .scroll-down { bottom: 0.5rem; }
+    .scroll-down { bottom: 0.35rem; }
   }
 
   @media (max-height: 370px) {

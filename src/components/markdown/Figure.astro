@@ -10,18 +10,18 @@ const { src, alt } = Astro.props;
 ---
 
 <figure class="relative my-8 saro-image-container group">
-  <div class="relative z-10 w-full max-w-lg mx-auto block">
+  <div class="relative z-10 w-full max-w-2xl mx-auto block p-1.5 rounded-2xl bg-[var(--color-base-100)] border border-[var(--line)] shadow-[var(--card-shadow)]">
     <img
       src={typeof src === "string" ? src : src.src}
       alt={alt}
       loading="lazy"
       decoding="async"
-      class="w-full rounded-lg shadow-xl"
+      class="w-full rounded-xl my-0"
     />
 
-    <div class="absolute bottom-3 left-3">
+    <div class="absolute bottom-3.5 left-3.5">
       <div
-        class="badge badge-ghost backdrop-blur-sm text-xs border-white/20 font-medium"
+        class="rounded-full bg-black/45 backdrop-blur-md text-white/90 text-[11px] px-2.5 py-0.5 border border-white/15 font-round font-semibold"
       >
         @HY
       </div>
@@ -30,7 +30,7 @@ const { src, alt } = Astro.props;
 
   {
     alt && (
-      <figcaption class="text-center text-sm text-base-content/70 mt-4 max-w-lg mx-auto">
+      <figcaption class="font-note text-center text-xs sm:text-sm text-base-content/60 mt-3 max-w-xl mx-auto">
         {alt}
       </figcaption>
     )

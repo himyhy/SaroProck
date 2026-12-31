@@ -86,7 +86,7 @@ const { post, isLastItem = false } = Astro.props;
           set:html={post.htmlContent}
         />
 
-        <MediaGallery media={post.media} postId={post.id} />
+        <MediaGallery media={post.media} postId={post.id} postUrl={post.postUrl} />
 
         {post.linkPreview && <LinkPreview link={post.linkPreview} />}
 

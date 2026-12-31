@@ -197,7 +197,7 @@ const CommentsWrapper: React.FC<Props> = ({
         <div className="text-center mb-10">
           <button
             type="button"
-            className="btn btn-primary btn-wide rounded-lg"
+            className="btn btn-primary rounded-full px-7 shadow-[var(--card-shadow)] transition-transform duration-200 hover:-translate-y-0.5 gap-2"
             onClick={() => {
               const dialog = document.getElementById(
                 "guestbook_modal",
@@ -207,7 +207,7 @@ const CommentsWrapper: React.FC<Props> = ({
               }
             }}
           >
-            <i className="ri-pencil-line" />
+            <i className="ri-quill-pen-line" />
             在留言板上留下我的卡片
           </button>
         </div>
@@ -219,8 +219,9 @@ const CommentsWrapper: React.FC<Props> = ({
           <div className="modal-box rounded-t-2xl sm:rounded-2xl">
             <form method="dialog">
               <button
-                type="button"
+                type="submit"
                 className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+                aria-label="关闭弹窗"
               >
                 ✕
               </button>
@@ -259,18 +260,58 @@ const CommentsWrapper: React.FC<Props> = ({
     );
   }
 
-  // --- 默认和紧凑模式 UI (保持不变) ---
+  // --- 默认和紧凑模式 UI ---
+  if (displayMode === "full") {
+    return (
+      <div className="not-prose">
+        <div className="comment-stationery-box relative mt-6 rounded-[1.5rem] p-5 sm:p-7 pt-8 sm:pt-9">
+          <div className="comment-protruding-tab inline-flex items-center gap-2 rounded-full px-4 py-1 text-xs sm:text-sm font-semibold">
+            <span className="mint-stripe-mark" aria-hidden="true" />
+            <span>发表评论</span>
+            <span className="opacity-55 font-round text-[11px] hidden sm:inline">
+              · Leave a Comment
+            </span>
+          </div>
+
+          <Suspense fallback={null}>
+            <CommentForm
+              identifier={identifier}
+              commentType={commentType}
+              onCommentAdded={handleCommentAdded}
+              displayMode={displayMode}
+              loading={loading}
+            />
+          </Suspense>
+        </div>
+
+        <Suspense fallback={null}>
+          <CommentList
+            comments={comments}
+            onLike={handleLike}
+            onCommentAdded={handleCommentAdded}
+            displayMode={displayMode}
+            isLoading={loading}
+          />
+        </Suspense>
+
+        <div className="mt-6 text-xs text-base-content/50 text-right">
+          本评论区由{" "}
+          <a
+            href="https://github.com/EveSunMaple"
+            className="text-primary hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            EveSunMaple
+          </a>{" "}
+          自主开发
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="not-prose">
-      {displayMode === "full" && (
-        <>
-          <h2 className="text-2xl font-bold mb-8 flex items-center gap-2">
-            <i className="ri-chat-3-line" />
-            评论区
-          </h2>
-          <div className="divider -mt-2 mb-6" />
-        </>
-      )}
       <Suspense fallback={null}>
         <CommentForm
           identifier={identifier}
@@ -289,20 +330,6 @@ const CommentsWrapper: React.FC<Props> = ({
           isLoading={loading}
         />
       </Suspense>
-      {displayMode === "full" && (
-        <div className="mt-6 text-sm text-right">
-          本评论区由{" "}
-          <a
-            href="https://github.com/EveSunMaple"
-            className="text-primary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            EveSunMaple
-          </a>{" "}
-          自主开发
-        </div>
-      )}
     </div>
   );
 };

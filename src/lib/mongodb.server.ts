@@ -1,16 +1,29 @@
 import { type Collection, type Db, MongoClient, ObjectId } from "mongodb";
 
-const uri = import.meta.env.MONGODB_URI;
+const rawUri = (
+  import.meta.env.MONGODB_URI ??
+  process.env.MONGODB_URI ??
+  ""
+).trim();
 
-if (!uri) {
-  throw new Error("Missing MONGODB_URI environment variable");
+const MONGO_URI_PATTERN = /^mongodb(\+srv)?:\/\//i;
+
+export function isMongoConfigured(): boolean {
+  return MONGO_URI_PATTERN.test(rawUri);
 }
 
-const client = new MongoClient(uri);
-
-let db: Db;
+let client: MongoClient | null = null;
+let db: Db | undefined;
 
 export async function getDb(): Promise<Db> {
+  if (!isMongoConfigured()) {
+    throw new Error(
+      "MONGODB_URI is not configured or does not start with mongodb:// or mongodb+srv://",
+    );
+  }
+  if (!client) {
+    client = new MongoClient(rawUri);
+  }
   if (!db) {
     await client.connect();
     db = client.db();
@@ -118,6 +131,21 @@ export interface DailyViews {
   updatedAt?: Date;
 }
 
+export interface TelegramMedia {
+  _id?: ObjectId | string;
+  channel: string;
+  messageId: string;
+  fileId: string;
+  fileUniqueId?: string;
+  mediaType: "image" | "video";
+  width?: number;
+  height?: number;
+  mimeType?: string;
+  mediaGroupId?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
 export interface Collections {
   comments: Comment;
   comment_likes: CommentLike;
@@ -126,10 +154,15 @@ export interface Collections {
   post_likes: PostLikes;
   post_views: PostViews;
   daily_views: DailyViews;
+  telegram_media: TelegramMedia;
 }
 
 export async function closeConnection(): Promise<void> {
-  await client.close();
+  if (client) {
+    await client.close();
+    client = null;
+    db = undefined;
+  }
 }
 
 process.on("SIGINT", async () => {

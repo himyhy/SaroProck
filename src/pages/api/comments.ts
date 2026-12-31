@@ -8,6 +8,7 @@ import { getAdminUser } from "@/lib/auth";
 import {
   type Comment,
   getCollection,
+  isMongoConfigured,
   type TelegramComment,
   toObjectId,
 } from "@/lib/mongodb.server";
@@ -355,6 +356,13 @@ export async function GET(context: APIContext): Promise<Response> {
         { status: 500 },
       );
     }
+  }
+
+  if (!isMongoConfigured()) {
+    return new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   try {

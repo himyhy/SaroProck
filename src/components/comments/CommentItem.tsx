@@ -137,7 +137,8 @@ const CommentItemComponent: React.FC<Props> = ({
     };
 
     return (
-      <div className="guestbook-card flex flex-col h-full rounded-2xl shadow-sm border border-base-content/10 bg-base-100/60 transition-all duration-300 hover:shadow-lg backdrop-blur-sm">
+      <div className="guestbook-card relative flex flex-col h-full rounded-[1.35rem] border border-[var(--line)] bg-[var(--color-base-100)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--mint-line)] hover:shadow-[var(--card-shadow)]">
+        <span className="washi-tape-mini" aria-hidden="true" />
         <header className="flex items-start justify-between p-4">
           <div className="flex items-center gap-3 min-w-0">
             {websiteHref ? (
@@ -298,7 +299,10 @@ const CommentItemComponent: React.FC<Props> = ({
       className="comment-thread relative"
       style={{ paddingLeft: `${comment.level > 0 ? 2 : 0}rem` }}
     >
-      <div className="comment relative" data-comment-id={comment.id}>
+      <div
+        className="comment relative rounded-2xl border border-[var(--line)] bg-[var(--color-base-100)] p-4 sm:p-5 transition-colors duration-200 hover:border-[var(--mint-line)]"
+        data-comment-id={comment.id}
+      >
         {comment.level > 0 && (
           <div className="absolute -left-4 top-2 w-4 h-4 border-l-2 border-b-2 border-base-content/10 rounded-bl-lg" />
         )}

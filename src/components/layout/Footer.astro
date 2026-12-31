@@ -165,17 +165,18 @@ const socialLinks = [
 
       <!-- QR Code Section -->
       <div class="md:col-span-4 lg:col-span-3 min-w-0 flex flex-col items-center lg:items-end justify-start">
-        <div class="p-3 bg-base-100 rounded-2xl shadow-xl shadow-base-content/5 border border-base-content/5 rotate-2 hover:rotate-0 transition-transform duration-500">
+        <div class="relative p-3 bg-base-100 rounded-2xl shadow-xl shadow-base-content/5 border border-[var(--mint-line)] rotate-2 hover:rotate-0 transition-transform duration-500">
+          <span class="washi-tape" aria-hidden="true"></span>
           <figure class="w-32 h-32 overflow-hidden rounded-lg bg-white p-1">
             <img src="/qrcode.png" alt="二维码" class="w-full h-full object-contain" />
           </figure>
-          <p class="text-[10px] text-center mt-2 font-bold text-base-content/30 uppercase tracking-tighter">Scan to connect</p>
+          <p class="text-[10px] text-center mt-2 font-bold text-base-content/35 uppercase tracking-tighter">Scan to connect</p>
         </div>
       </div>
     </div>
 
     <!-- Bottom Bar -->
-    <div class="py-8 border-t border-base-content/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] font-medium text-base-content/40 uppercase tracking-widest">
+    <div class="py-8 border-t border-dashed border-[var(--mint-line)] flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] font-medium text-base-content/45 uppercase tracking-widest">
       <div>
         © {new Date().getFullYear()} {author} · Personal Digital Garden
       </div>

@@ -1,6 +1,6 @@
 // src/components/comments/CommentForm.tsx
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUser } from "@/hooks/useUser";
 
 interface Props {
@@ -13,6 +13,27 @@ interface Props {
   isReply?: boolean;
   onCancelReply?: () => void;
 }
+
+const CUTE_REACTIONS = [
+  "☘️",
+  "✨",
+  "🌸",
+  "🍵",
+  "🐾",
+  "🫶",
+  "💡",
+  "🎉",
+  "🌿",
+  "☁️",
+  "🍬",
+  "🧸",
+  "(｡･ω･｡)",
+  "(๑•̀ㅂ•́)و✧",
+  "( ´ ▽ ` )ﾉ",
+  "(つ✧ω✧)つ",
+  "(●'◡'●)",
+  "ヾ(≧▽≦*)o",
+];
 
 const CommentForm: React.FC<Props> = ({
   identifier,
@@ -27,7 +48,9 @@ const CommentForm: React.FC<Props> = ({
   const { user, isLoggedIn, logout, isLoading: isUserLoading } = useUser();
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showStickers, setShowStickers] = useState(false);
   const [redirectHref, setRedirectHref] = useState("/login");
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -36,6 +59,24 @@ const CommentForm: React.FC<Props> = ({
       );
     }
   }, []);
+
+  const insertReaction = (token: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setContent((prev) => `${prev}${token}`);
+      return;
+    }
+
+    const start = el.selectionStart ?? content.length;
+    const end = el.selectionEnd ?? content.length;
+    const next = `${content.slice(0, start)}${token}${content.slice(end)}`;
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const caret = start + token.length;
+      el.setSelectionRange(caret, caret);
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +103,7 @@ const CommentForm: React.FC<Props> = ({
       if (response.ok && result.success) {
         onCommentAdded();
         setContent("");
+        setShowStickers(false);
         if (isReply && onCancelReply) {
           onCancelReply();
         }
@@ -80,43 +122,71 @@ const CommentForm: React.FC<Props> = ({
     return null;
   }
 
+  const stickerDrawer = showStickers ? (
+    <div className="comment-sticker-tray flex flex-wrap gap-1.5 rounded-2xl p-2.5">
+      {CUTE_REACTIONS.map((item) => (
+        <button
+          key={item}
+          type="button"
+          className="comment-sticker-chip rounded-xl px-2.5 py-1 text-xs sm:text-sm transition-transform duration-150 hover:scale-105 cursor-pointer"
+          onClick={() => insertReaction(item)}
+        >
+          {item}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   if (isReply) {
     return (
-      <form onSubmit={handleSubmit} className="reply-form space-y-3">
+      <form onSubmit={handleSubmit} className="reply-form space-y-2.5">
         <textarea
+          ref={textareaRef}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="textarea textarea-bordered rounded-lg h-20 w-full text-sm"
+          className="comment-warm-input textarea rounded-2xl h-20 w-full text-sm px-3.5 py-2.5"
           required
           minLength={2}
-          placeholder="输入回复内容..."
+          placeholder="写下你的温柔回复..."
         />
-        <div className="flex justify-end items-center gap-2">
+        {stickerDrawer}
+        <div className="flex justify-between items-center gap-2">
           <button
             type="button"
-            onClick={onCancelReply}
-            className="btn btn-ghost btn-sm rounded-lg"
+            onClick={() => setShowStickers((prev) => !prev)}
+            className="btn btn-ghost btn-xs rounded-full gap-1 text-base-content/70"
+            aria-expanded={showStickers}
           >
-            <i className="ri-close-line" />
-            取消
+            <i className="ri-emotion-happy-line text-sm text-primary" />
+            <span>小表情</span>
           </button>
-          <button
-            type="submit"
-            className="btn btn-primary btn-sm rounded-lg gap-1"
-            disabled={submitting}
-          >
-            {submitting ? (
-              <>
-                <span className="loading loading-spinner loading-xs" />
-                发送中...
-              </>
-            ) : (
-              <>
-                <i className="ri-send-plane-2-line" />
-                回复
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onCancelReply}
+              className="btn btn-ghost btn-sm rounded-full"
+            >
+              <i className="ri-close-line" />
+              取消
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm rounded-full px-4 gap-1"
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>
+                  <span className="loading loading-spinner loading-xs" />
+                  发送中...
+                </>
+              ) : (
+                <>
+                  <i className="ri-send-plane-2-line" />
+                  回复
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </form>
     );
@@ -130,7 +200,7 @@ const CommentForm: React.FC<Props> = ({
           <input
             type="text"
             placeholder="留下你的想法..."
-            className="input input-sm w-full rounded-md text-xs"
+            className="comment-warm-input input input-sm w-full rounded-full px-3.5 text-xs"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
@@ -160,42 +230,63 @@ const CommentForm: React.FC<Props> = ({
       <div className="loggedIn-form">
         <div className="flex items-center gap-3 mb-4">
           <div className="avatar w-10 h-10">
-            <div className="rounded-full">
+            <div className="rounded-full ring-2 ring-[var(--mint-line)] ring-offset-1 ring-offset-[var(--color-base-100)]">
               <img src={user.avatar} alt={user.nickname} />
             </div>
           </div>
-          <div className="flex-grow">
-            <p className="font-semibold">
-              {user.nickname}
+          <div className="flex-grow min-w-0">
+            <p className="font-semibold text-sm flex items-center gap-2 truncate">
+              <span>{user.nickname}</span>
               {user.isAdmin && (
-                <span className="badge badge-primary badge-sm ml-2">博主</span>
+                <span className="badge badge-primary badge-xs">博主</span>
               )}
             </p>
-            <p className="text-xs text-base-content/60">{user.email}</p>
+            <p className="text-xs text-base-content/55 truncate">
+              {user.email}
+            </p>
           </div>
           <button
             type="button"
             onClick={logout}
-            className="btn btn-ghost btn-sm rounded-lg"
+            className="btn btn-ghost btn-xs sm:btn-sm rounded-full text-base-content/65"
           >
             <i className="ri-logout-circle-line" />
             登出
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <textarea
+            ref={textareaRef}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="textarea textarea-bordered rounded-xl h-24 w-full"
+            className="comment-warm-input textarea rounded-2xl h-28 w-full px-4 py-3 text-sm leading-relaxed"
             required
             minLength={2}
-            placeholder="留下你的评论..."
+            placeholder="写点什么吧，支持 Markdown 语法..."
           />
-          <div className="flex justify-between items-center">
-            <span className="text-xs text-base-content/60">支持 Markdown</span>
+          {stickerDrawer}
+          <div className="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowStickers((prev) => !prev)}
+                className={`btn btn-xs sm:btn-sm rounded-full gap-1.5 border ${
+                  showStickers
+                    ? "bg-[var(--mint-soft)] border-[var(--mint)] text-[var(--color-primary)]"
+                    : "btn-ghost border-transparent text-base-content/70"
+                }`}
+                aria-expanded={showStickers}
+              >
+                <i className="ri-emotion-happy-line text-base text-primary" />
+                <span>HY 的小表情</span>
+              </button>
+              <span className="text-xs text-base-content/45 hidden sm:inline">
+                支持 Markdown
+              </span>
+            </div>
             <button
               type="submit"
-              className="btn btn-primary btn-sm rounded-lg gap-1"
+              className="btn btn-primary btn-sm rounded-full px-5 gap-1.5"
               disabled={submitting || loading}
             >
               {submitting ? (
@@ -206,7 +297,7 @@ const CommentForm: React.FC<Props> = ({
               ) : (
                 <>
                   <i className="ri-send-plane-2-line" />
-                  发送
+                  发表评论
                 </>
               )}
             </button>
@@ -218,14 +309,27 @@ const CommentForm: React.FC<Props> = ({
 
   // 未登录状态
   return (
-    <div className="loggedOut-form flex flex-col items-center justify-center text-center p-8 bg-base-200/40 rounded-xl border border-base-content/10">
-      <p className="mb-4 text-base-content/80">
-        为了更好地交流，请先留下你的足迹。
-      </p>
-      <a href={redirectHref} className="btn btn-primary rounded-lg">
-        <i className="ri-user-smile-line mr-1" />
-        登录以发表评论
-      </a>
+    <div className="loggedOut-form flex flex-col items-center justify-center text-center py-6 px-4 space-y-4">
+      <div className="w-11 h-11 rounded-2xl bg-[var(--mint-soft)] border border-[var(--mint-line)] flex items-center justify-center text-[var(--color-primary)]">
+        <i className="ri-chat-smile-3-line text-xl" aria-hidden="true" />
+      </div>
+      <div className="space-y-1">
+        <p className="font-note text-base text-base-content/85 text-balance">
+          为了更好地交流，请先留下你的足迹
+        </p>
+        <p className="text-xs text-base-content/55">
+          只需填写昵称与邮箱，即可在文章和留言板互动
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <a
+          href={redirectHref}
+          className="comment-login-pill inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
+        >
+          <i className="ri-user-smile-line text-base" aria-hidden="true" />
+          <span>登录以发表评论</span>
+        </a>
+      </div>
     </div>
   );
 };

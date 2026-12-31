@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { getCollection } from "@/lib/mongodb.server";
+import { getCollection, isMongoConfigured } from "@/lib/mongodb.server";
 
 const POST_VIEWS_COLLECTION = "post_views";
 const DAILY_VIEWS_COLLECTION = "daily_views";
@@ -21,6 +21,13 @@ export async function GET({ request }: APIContext): Promise<Response> {
   if (!slug) {
     return new Response(JSON.stringify({ error: "缺少 slug 参数" }), {
       status: 400,
+    });
+  }
+
+  if (!isMongoConfigured()) {
+    return new Response(JSON.stringify({ slug, totalViews: 0 }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
     });
   }
 
@@ -49,6 +56,19 @@ export async function POST({ request }: APIContext): Promise<Response> {
       return new Response(
         JSON.stringify({ success: false, message: "缺少 slug 参数" }),
         { status: 400 },
+      );
+    }
+
+    if (!isMongoConfigured()) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          slug,
+          totalViews: 0,
+          dailyViews: 0,
+          skipped: true,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
       );
     }
 

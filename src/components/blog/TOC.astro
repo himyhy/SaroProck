@@ -6,38 +6,49 @@ export interface Props {
   headings: MarkdownHeading[];
 }
 const { headings } = Astro.props;
+const minDepth =
+  headings && headings.length > 0
+    ? Math.min(...headings.map((h) => h.depth))
+    : 1;
 ---
 
 {
   headings && headings.length > 0 && (
-    <div id="toc-container" class="mt-4 z-10 md:max-h-[calc(100vh-10rem)] ">
+    <div class="toc-container mt-4 z-10 md:max-h-[calc(100vh-10rem)]">
       <div class="bg-base-200/40 backdrop-blur-sm rounded-xl p-4 border border-base-content/5">
-        <nav class="toc-nav max-h-[calc(100vh-400px)] overflow-y-auto scrollbar-none relative">
+        <h3 class="font-note text-base mb-3 flex items-center gap-2">
+          <span class="mint-stripe-mark" aria-hidden="true" />
+          文章目录
+        </h3>
+        <nav class="toc-nav max-h-[calc(100vh-400px)] overflow-y-auto scrollbar-none relative" aria-label="文章目录">
           <div
-            id="active-indicator"
-            class="absolute bg-primary/10 rounded-lg opacity-0 shadow-sm pointer-events-none z-0"
+            class="toc-active-indicator absolute rounded-lg opacity-0 pointer-events-none z-0"
           />
-          <ul class="space-y-0 relative z-10">
-            {headings.map((heading, index) => (
-              <li>
-                <a
-                  href={`#heading-${index}`}
-                  data-heading-slug={heading.slug}
-                  data-heading-depth={heading.depth}
-                  data-index={index}
-                  class={`toc-link relative flex items-center py-2 px-2 rounded-lg ${heading.depth === 1 ? "font-medium" : ""}`}
-                  style={`padding-left: ${12 + (heading.depth - 1) * 16}px;`}
-                >
-                  <Icon
-                    name="tabler:chevron-right"
-                    class="icon-indicator absolute left-1 opacity-0 transition-all duration-200 w-4 h-4 text-primary"
-                  />
-                  <span class="link-text transition-transform duration-200 text-sm">
-                    {heading.text}
-                  </span>
-                </a>
-              </li>
-            ))}
+          <ul class="space-y-0.5 relative z-10">
+            {headings.map((heading, index) => {
+              const level = Math.max(0, heading.depth - minDepth);
+              return (
+                <li>
+                  <a
+                    href={`#heading-${index}`}
+                    data-heading-slug={heading.slug}
+                    data-heading-level={level}
+                    data-index={index}
+                    class={`toc-link relative flex items-center py-1.5 pr-2 rounded-lg ${level === 0 ? "font-medium" : ""}`}
+                    style={`padding-left: ${22 + level * 14}px;`}
+                  >
+                    <Icon
+                      name="tabler:chevron-right"
+                      class="icon-indicator absolute opacity-0 transition-all duration-200 w-3.5 h-3.5 text-primary"
+                      style={`left: ${5 + level * 14}px;`}
+                    />
+                    <span class="link-text transition-transform duration-200 text-sm leading-snug">
+                      {heading.text}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </div>
@@ -45,262 +56,228 @@ const { headings } = Astro.props;
   )
 }
 <script>
-  // Highlight active heading in TOC and manage the active indicator
-  document.addEventListener("DOMContentLoaded", () => {
-    // Cache DOM elements and reduce DOM queries
-    const tocNav = document.querySelector(".toc-nav") as HTMLElement;
-    const activeIndicator = document.getElementById(
-      "active-indicator",
-    ) as HTMLElement;
-    const tocLinks = Array.from(
-      document.querySelectorAll(".toc-nav a"),
-    ) as HTMLAnchorElement[];
-
-    if (!tocNav || !activeIndicator || tocLinks.length === 0) return;
-
-    // Prepare headings once
-    const headings = document.querySelectorAll(
-      "h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]",
+  const initAllTocs = () => {
+    const tocNavs = Array.from(
+      document.querySelectorAll<HTMLElement>(".toc-nav"),
     );
-    if (headings.length === 0) return;
+    if (tocNavs.length === 0) return;
 
-    let activeLink: HTMLAnchorElement | null = null;
-    let disableObserverUpdates = false;
-    let resizeTimer: number | null = null;
+    const postHeadings = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".post-body h1[id], .post-body h2[id], .post-body h3[id], .post-body h4[id], .post-body h5[id], .post-body h6[id]",
+      ),
+    );
+    const targetHeadings =
+      postHeadings.length > 0
+        ? postHeadings
+        : Array.from(
+            document.querySelectorAll<HTMLElement>(
+              "h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]",
+            ),
+          );
+    if (targetHeadings.length === 0) return;
 
-    // Update IDs only once at initialization
-    const headingIds = new Map<string, string>();
-    headings.forEach((heading, index) => {
+    targetHeadings.forEach((heading, index) => {
       const oldId = heading.getAttribute("id");
       const newId = `heading-${index}`;
-
       if (oldId && oldId !== newId) {
         heading.setAttribute("id", newId);
-        headingIds.set(oldId, newId);
-
-        // Only update non-TOC links that point to this heading
         document
-          .querySelectorAll(`a[href="#${oldId}"]:not(.toc-nav a)`)
+          .querySelectorAll(`a[href="#${CSS.escape(oldId)}"]:not(.toc-nav a)`)
           .forEach((link) => link.setAttribute("href", `#${newId}`));
       }
     });
 
-    // Position the active indicator - optimized
-    function updateActiveIndicator(
-      link: HTMLAnchorElement,
-      animate = true,
-    ): void {
-      if (!link) return;
-
-      const headingDepth = parseInt(
-        link.getAttribute("data-heading-depth") || "1",
-      );
-
-      // Set the transition once
-      activeIndicator.style.transition = animate
-        ? "all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1)"
-        : "opacity 0.3s ease-in-out";
-
-      // Batch style updates in a single frame
-      requestAnimationFrame(() => {
-        activeIndicator.style.top = `${link.offsetTop}px`;
-        activeIndicator.style.height = `${link.offsetHeight}px`;
-        activeIndicator.style.opacity = "1";
-        activeIndicator.style.left = `${(headingDepth - 1) * 16}px`;
-        activeIndicator.style.width = `calc(100% - ${(headingDepth - 1) * 16}px)`;
-      });
+    interface TocInstance {
+      nav: HTMLElement;
+      indicator: HTMLElement | null;
+      activeLink: HTMLAnchorElement | null;
     }
 
-    // Check if element is in viewport - optimized
-    function isElementInViewport(
-      el: HTMLElement,
-      container: HTMLElement,
-    ): boolean {
+    const instances: TocInstance[] = tocNavs.map((nav) => ({
+      nav,
+      indicator: nav.querySelector<HTMLElement>(".toc-active-indicator"),
+      activeLink: null,
+    }));
+
+    let disableObserverUpdates = false;
+    let resizeTimer: number | null = null;
+
+    const updateIndicator = (instance: TocInstance, animate = true) => {
+      const { nav, indicator, activeLink } = instance;
+      if (!indicator || !activeLink || nav.offsetParent === null) return;
+
+      const level = Number.parseInt(
+        activeLink.getAttribute("data-heading-level") || "0",
+        10,
+      );
+      const leftOffset = Math.max(0, level * 14);
+
+      indicator.style.transition = animate
+        ? "all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1)"
+        : "opacity 0.2s ease-in-out";
+
+      requestAnimationFrame(() => {
+        indicator.style.top = `${activeLink.offsetTop}px`;
+        indicator.style.height = `${activeLink.offsetHeight}px`;
+        indicator.style.opacity = "1";
+        indicator.style.left = `${leftOffset}px`;
+        indicator.style.width = `calc(100% - ${leftOffset}px)`;
+      });
+    };
+
+    const isElementInViewport = (el: HTMLElement, container: HTMLElement) => {
       const rect = el.getBoundingClientRect();
       const containerRect = container.getBoundingClientRect();
-
       return (
         rect.top >= containerRect.top && rect.bottom <= containerRect.bottom
       );
-    }
+    };
 
-    // Handle TOC scrolling - optimized
-    function scrollTOCToActiveItem(link: HTMLElement): void {
-      // Skip if link is already visible
-      if (isElementInViewport(link, tocNav)) return;
-
-      const tocLinkTop = link.offsetTop;
-      const navHeight = tocNav.clientHeight;
-      const scrollOffset = Math.max(
+    const scrollTocToActive = (nav: HTMLElement, link: HTMLElement) => {
+      if (nav.offsetParent === null || isElementInViewport(link, nav)) return;
+      const offset = Math.max(
         0,
-        tocLinkTop - navHeight / 2 + link.offsetHeight / 2,
+        link.offsetTop - nav.clientHeight / 2 + link.offsetHeight / 2,
       );
+      nav.scrollTo({ top: offset, behavior: "smooth" });
+    };
 
-      tocNav.scrollTo({
-        top: scrollOffset,
-        behavior: "smooth",
+    const setActiveByHeadingId = (headingId: string, animate = true) => {
+      for (const instance of instances) {
+        const link = instance.nav.querySelector<HTMLAnchorElement>(
+          `a[href="#${CSS.escape(headingId)}"]`,
+        );
+        if (!link) continue;
+
+        if (instance.activeLink && instance.activeLink !== link) {
+          instance.activeLink.classList.remove("active");
+        }
+        link.classList.add("active");
+        instance.activeLink = link;
+        updateIndicator(instance, animate);
+        scrollTocToActive(instance.nav, link);
+      }
+    };
+
+    for (const instance of instances) {
+      instance.nav.addEventListener("click", (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        const link = target.closest("a") as HTMLAnchorElement | null;
+        if (!link) return;
+
+        const href = link.getAttribute("href") || "";
+        if (!href.startsWith("#")) return;
+
+        event.preventDefault();
+        const headingId = href.slice(1);
+        const targetHeading = document.getElementById(headingId);
+        if (!targetHeading) return;
+
+        disableObserverUpdates = true;
+        setActiveByHeadingId(headingId, true);
+        targetHeading.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.pushState(null, "", href);
+
+        window.setTimeout(() => {
+          disableObserverUpdates = false;
+        }, 800);
       });
     }
 
-    // Update active state - consolidated function
-    function setActiveLink(link: HTMLAnchorElement): void {
-      if (activeLink === link) return;
-
-      // Remove active class from previous link
-      if (activeLink) {
-        activeLink.classList.remove("active");
-      }
-
-      // Set new active link
-      link.classList.add("active");
-      activeLink = link;
-      updateActiveIndicator(link);
-
-      // Only scroll if needed
-      if (!isElementInViewport(link, tocNav)) {
-        scrollTOCToActiveItem(link);
-      }
-    }
-
-    // Optimize click handler with event delegation
-    tocNav.addEventListener("click", (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const link = target.closest("a") as HTMLAnchorElement | null;
-      if (!link) return;
-
-      e.preventDefault();
-
-      const href = link.getAttribute("href") || "";
-      if (!href || !href.startsWith("#")) return;
-
-      const headingId = href.substring(1);
-      const targetHeading = document.getElementById(headingId);
-
-      if (targetHeading) {
-        // Disable observer updates temporarily
-        disableObserverUpdates = true;
-
-        // Update UI immediately
-        setActiveLink(link);
-
-        // Scroll to the heading
-        targetHeading.scrollIntoView({ behavior: "smooth" });
-
-        // Update URL hash without triggering scroll
-        history.pushState(null, "", href);
-
-        // Re-enable observer after navigation completes
-        setTimeout(() => {
-          disableObserverUpdates = false;
-        }, 1000);
-      }
-    });
-
-    // Throttled resize handler
     window.addEventListener(
       "resize",
       () => {
-        if (resizeTimer) clearTimeout(resizeTimer);
-
+        if (resizeTimer) window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => {
-          if (activeLink) {
-            updateActiveIndicator(activeLink, false);
+          for (const instance of instances) {
+            updateIndicator(instance, false);
           }
         }, 100);
       },
       { passive: true },
     );
 
-    // Optimized intersection observer
     const observer = new IntersectionObserver(
       (entries) => {
         if (disableObserverUpdates) return;
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length === 0) return;
 
-        // Get visible headings
-        const visibleEntries = entries.filter((entry) => entry.isIntersecting);
-        if (visibleEntries.length === 0) return;
-
-        // Find the heading closest to top of viewport
-        let bestEntry = visibleEntries[0];
-        let minDistance = Infinity;
-
-        for (const entry of visibleEntries) {
+        let best = visible[0];
+        let minDistance = Number.POSITIVE_INFINITY;
+        for (const entry of visible) {
           const distance = Math.abs(entry.boundingClientRect.top);
           if (distance < minDistance) {
             minDistance = distance;
-            bestEntry = entry;
+            best = entry;
           }
         }
 
-        const id = bestEntry.target.getAttribute("id");
-        if (!id) return;
-
-        const tocLink = document.querySelector(
-          `.toc-nav a[href="#${id}"]`,
-        ) as HTMLAnchorElement | null;
-
-        if (tocLink && tocLink !== activeLink) {
-          setActiveLink(tocLink);
-        }
+        const id = best.target.getAttribute("id");
+        if (id) setActiveByHeadingId(id, true);
       },
       {
-        rootMargin: "-50px 0px -75% 0px",
-        threshold: [0, 0.25], // Reduced number of thresholds
+        rootMargin: "-64px 0px -70% 0px",
+        threshold: [0, 0.25],
       },
     );
 
-    // Observe headings
-    headings.forEach((heading) => observer.observe(heading));
+    targetHeadings.forEach((heading) => observer.observe(heading));
 
-    // Initial setup
-    setTimeout(() => {
-      // Use hash if available, otherwise first heading
-      const hash = window.location.hash.substring(1);
-      const initialHeading = hash ? document.getElementById(hash) : headings[0];
+    window.setTimeout(() => {
+      const hash = window.location.hash.slice(1);
+      const initialHeading =
+        (hash && document.getElementById(hash)) || targetHeadings[0];
+      const initialId = initialHeading?.getAttribute("id");
+      if (initialId) setActiveByHeadingId(initialId, false);
+    }, 150);
 
-      if (initialHeading) {
-        const id = initialHeading.getAttribute("id");
-        if (!id) return;
-
-        const tocLink = document.querySelector(
-          `.toc-nav a[href="#${id}"]`,
-        ) as HTMLAnchorElement | null;
-
-        if (tocLink) {
-          setActiveLink(tocLink);
-        }
-      }
-    }, 200);
-
-    // Hash change handler - simplified
     window.addEventListener("hashchange", () => {
       if (disableObserverUpdates) return;
-
-      const hash = window.location.hash.substring(1);
-      if (!hash) return;
-
-      disableObserverUpdates = true;
-
-      const heading = document.getElementById(hash);
-      if (heading) {
-        const tocLink = document.querySelector(
-          `.toc-nav a[href="#${hash}"]`,
-        ) as HTMLAnchorElement | null;
-        if (tocLink) {
-          setActiveLink(tocLink);
-        }
+      const hash = window.location.hash.slice(1);
+      if (hash && document.getElementById(hash)) {
+        disableObserverUpdates = true;
+        setActiveByHeadingId(hash, true);
+        window.setTimeout(() => {
+          disableObserverUpdates = false;
+        }, 800);
       }
-
-      setTimeout(() => {
-        disableObserverUpdates = false;
-      }, 1000);
     });
-  });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAllTocs);
+  } else {
+    initAllTocs();
+  }
 </script>
 <style>
-  /* 在这里定义高亮状态的样式 */
-  #toc-nav a.active {
-    color: hsl(var(--p)); /* 使用主题的主色 */
-    background-color: hsla(var(--p) / 0.1);
+  .toc-active-indicator {
+    background: var(--mint-soft, color-mix(in srgb, var(--color-primary) 12%, transparent));
+    border: 1px solid var(--mint-line, transparent);
+  }
+
+  .toc-nav a {
+    color: var(--copy);
+    transition: color 0.2s ease;
+  }
+
+  .toc-nav a:hover,
+  .toc-nav a.active {
+    color: var(--color-primary);
+  }
+
+  .toc-nav a.active {
+    font-weight: 600;
+  }
+
+  .toc-nav a.active .icon-indicator {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  .toc-nav a.active .link-text {
+    transform: translateX(2px);
   }
 </style>

@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { getCollection } from "@/lib/mongodb.server";
+import { getCollection, isMongoConfigured } from "@/lib/mongodb.server";
 
 const LIKES_STATS_COLLECTION = "post_likes";
 
@@ -10,6 +10,13 @@ export async function GET({ request }: APIContext): Promise<Response> {
   if (!postId) {
     return new Response(JSON.stringify({ error: "缺少 postId" }), {
       status: 400,
+    });
+  }
+
+  if (!isMongoConfigured()) {
+    return new Response(JSON.stringify({ likeCount: 0 }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
     });
   }
 
@@ -41,6 +48,17 @@ export async function POST({ request }: APIContext): Promise<Response> {
           message: "缺少 postId 或非法的 delta",
         }),
         { status: 400 },
+      );
+    }
+
+    if (!isMongoConfigured()) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          likeCount: Math.max(0, delta),
+          skipped: true,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
       );
     }
 

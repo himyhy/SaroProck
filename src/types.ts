@@ -6,6 +6,8 @@ export interface MediaFile {
   url: string; // 媒体文件链接
   thumbnail?: string; // 视频缩略图
   alt?: string; // 图片描述
+  messageId?: string; // 对应的 Telegram 单条消息 ID（相册每张图各自不同）
+  isHd?: boolean; // 是否已命中 Bot API 高清图源
 }
 
 // 链接预览
