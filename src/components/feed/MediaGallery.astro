@@ -88,10 +88,10 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
 
 <dialog id={`viewer-${postId}`} class="modal p-0 bg-black/80 backdrop-blur-sm">
   <div
-    class="modal-box w-full max-w-full h-screen max-h-screen rounded-none bg-transparent shadow-none p-4 md:p-8 flex flex-col"
+    class="modal-box w-full max-w-full h-screen max-h-screen rounded-none bg-transparent shadow-none p-4 md:p-6 flex flex-col gap-3"
   >
     <div
-      class="flex-shrink-0 text-white flex justify-between items-center mb-4 z-20 gap-3"
+      class="flex-shrink-0 text-white flex justify-between items-center z-20 gap-3"
     >
       <div class="flex items-center gap-2 text-sm font-round tabular-nums">
         <span>
@@ -113,16 +113,6 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
     </div>
 
     <div class="relative flex-grow flex items-center justify-center min-h-0">
-      {
-        media.length > 1 && (
-          <div class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-20">
-            <button type="button" class="btn btn-ghost btn-circle viewer-prev" aria-label="上一张">
-              <i class="ri-arrow-left-s-line text-4xl text-white"></i>
-            </button>
-          </div>
-        )
-      }
-
       <div
         class="viewer-stage w-full h-full flex items-center justify-center overflow-hidden"
       >
@@ -136,6 +126,7 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
                 class="media-slide w-full h-full flex-shrink-0 items-center justify-center"
                 data-index={index}
                 data-is-hd={item.isHd ? "true" : "false"}
+                data-media-type={item.type}
                 style="display: none;"
               >
                 {item.type === "image" ? (
@@ -145,7 +136,8 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
                     alt={item.alt || "Image content"}
                     loading="lazy"
                     decoding="async"
-                    class="lightbox-img max-w-full max-h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-200"
+                    draggable="false"
+                    class="lightbox-img max-w-full max-h-full object-contain rounded-lg select-none cursor-zoom-in transition-transform duration-150"
                   />
                 ) : (
                   <video
@@ -161,16 +153,71 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
           })
         }
       </div>
+    </div>
 
-      {
-        media.length > 1 && (
-          <div class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-20">
-            <button type="button" class="btn btn-ghost btn-circle viewer-next" aria-label="下一张">
-              <i class="ri-arrow-right-s-line text-4xl text-white"></i>
-            </button>
-          </div>
-        )
-      }
+    <div class="flex-shrink-0 flex justify-center items-center z-20 pb-1">
+      <div
+        class="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-2 py-1.5 text-white shadow-[0_8px_24px_rgb(0_0_0/14%)]"
+      >
+        {
+          media.length > 1 && (
+            <>
+              <button
+                type="button"
+                class="viewer-prev inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/20 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition cursor-pointer"
+                aria-label="上一张"
+                title="上一张 (←)"
+              >
+                <i class="ri-arrow-left-s-line text-xl" aria-hidden="true"></i>
+              </button>
+              <span class="viewer-zoom-sep w-px h-4 bg-white/25 mx-0.5" aria-hidden="true"></span>
+            </>
+          )
+        }
+
+        <div class="viewer-zoom-controls inline-flex items-center gap-0.5">
+          <button
+            type="button"
+            class="viewer-zoom-out inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/20 active:scale-95 disabled:opacity-35 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition cursor-pointer"
+            aria-label="缩小"
+            title="缩小 (-)"
+          >
+            <i class="ri-zoom-out-line text-lg" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="viewer-zoom-reset font-round tabular-nums text-xs font-semibold min-w-[3.25rem] h-8 px-2 rounded-full hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition cursor-pointer"
+            aria-label="重置缩放"
+            title="点击还原 100% (0)"
+          >
+            100%
+          </button>
+          <button
+            type="button"
+            class="viewer-zoom-in inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/20 active:scale-95 disabled:opacity-35 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition cursor-pointer"
+            aria-label="放大"
+            title="放大 (+)"
+          >
+            <i class="ri-zoom-in-line text-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        {
+          media.length > 1 && (
+            <>
+              <span class="viewer-zoom-sep w-px h-4 bg-white/25 mx-0.5" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="viewer-next inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-white/20 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition cursor-pointer"
+                aria-label="下一张"
+                title="下一张 (→)"
+              >
+                <i class="ri-arrow-right-s-line text-xl" aria-hidden="true"></i>
+              </button>
+            </>
+          )
+        }
+      </div>
     </div>
   </div>
 </dialog>
@@ -182,18 +229,78 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
     const slides = dialog.querySelectorAll(".media-slide");
     const prevBtn = dialog.querySelector(".viewer-prev");
     const nextBtn = dialog.querySelector(".viewer-next");
+    const zoomInBtn = dialog.querySelector(".viewer-zoom-in");
+    const zoomOutBtn = dialog.querySelector(".viewer-zoom-out");
+    const zoomResetBtn = dialog.querySelector(".viewer-zoom-reset");
+    const zoomControls = dialog.querySelector(".viewer-zoom-controls");
+    const zoomSeps = dialog.querySelectorAll(".viewer-zoom-sep");
     const currentCounter = dialog.querySelector(".slide-counter-current");
     const hdBadge = dialog.querySelector(".slide-hd-badge");
+
+    const MIN_SCALE = 0.5;
+    const MAX_SCALE = 3;
+    const STEP = 0.25;
+
     let currentIndex = 0;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    const getActiveImage = () => {
+      const slide = slides[currentIndex];
+      const img = slide?.querySelector(".lightbox-img");
+      return img instanceof HTMLImageElement ? img : null;
+    };
+
+    const applyTransform = (animate = true) => {
+      const img = getActiveImage();
+      if (img) {
+        img.style.transition = animate ? "transform 0.16s ease-out" : "none";
+        img.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+        img.style.cursor = scale > 1 ? (dragging ? "grabbing" : "grab") : "zoom-in";
+        img.style.touchAction = scale > 1 ? "none" : "auto";
+      }
+      if (zoomResetBtn) {
+        zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+      }
+      if (zoomOutBtn instanceof HTMLButtonElement) {
+        zoomOutBtn.disabled = scale <= MIN_SCALE + 0.001;
+      }
+      if (zoomInBtn instanceof HTMLButtonElement) {
+        zoomInBtn.disabled = scale >= MAX_SCALE - 0.001;
+      }
+    };
+
+    const setScale = (nextScale, animate = true) => {
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(nextScale * 100) / 100));
+      if (scale <= 1) {
+        panX = 0;
+        panY = 0;
+      }
+      applyTransform(animate);
+    };
 
     const resetZoom = () => {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      dragging = false;
+      dragMoved = false;
       dialog.querySelectorAll(".lightbox-img").forEach((img) => {
         if (img instanceof HTMLElement) {
-          img.dataset.zoomed = "false";
+          img.style.transition = "none";
           img.style.transform = "";
           img.style.cursor = "zoom-in";
+          img.style.touchAction = "auto";
         }
       });
+      applyTransform(false);
     };
 
     const upgradeSlideHd = (slide) => {
@@ -224,6 +331,9 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
         if (i === currentIndex) {
           slide.style.display = "flex";
           upgradeSlideHd(slide);
+          const isImage = slide.getAttribute("data-media-type") === "image";
+          if (zoomControls) zoomControls.classList.toggle("hidden", !isImage);
+          zoomSeps.forEach((sep) => sep.classList.toggle("hidden", !isImage));
           if (hdBadge) {
             const isHd = slide.getAttribute("data-is-hd") === "true";
             hdBadge.classList.toggle("hidden", !isHd);
@@ -238,17 +348,85 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
         }
       });
       if (currentCounter) currentCounter.textContent = currentIndex + 1;
+      applyTransform(false);
     };
 
     dialog.querySelectorAll(".lightbox-img").forEach((img) => {
+      img.addEventListener("pointerdown", (e) => {
+        if (scale <= 1) return;
+        e.preventDefault();
+        dragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        startPanX = panX;
+        startPanY = panY;
+        if (img instanceof HTMLElement) {
+          img.setPointerCapture?.(e.pointerId);
+        }
+        applyTransform(false);
+      });
+
+      img.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          dragMoved = true;
+        }
+        panX = startPanX + dx;
+        panY = startPanY + dy;
+        applyTransform(false);
+      });
+
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (img instanceof HTMLElement && e?.pointerId !== undefined) {
+          try {
+            img.releasePointerCapture?.(e.pointerId);
+          } catch {}
+        }
+        applyTransform(false);
+      };
+
+      img.addEventListener("pointerup", stopDrag);
+      img.addEventListener("pointercancel", stopDrag);
+
       img.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!(img instanceof HTMLElement)) return;
-        const zoomed = img.dataset.zoomed === "true";
-        img.dataset.zoomed = zoomed ? "false" : "true";
-        img.style.transform = zoomed ? "" : "scale(1.6)";
-        img.style.cursor = zoomed ? "zoom-in" : "zoom-out";
+        if (dragMoved) {
+          dragMoved = false;
+          return;
+        }
+        setScale(scale > 1.05 ? 1 : 1.75, true);
       });
+    });
+
+    dialog.addEventListener(
+      "wheel",
+      (e) => {
+        if (!getActiveImage()) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? STEP : -STEP;
+        setScale(scale + delta, true);
+      },
+      { passive: false },
+    );
+
+    zoomInBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setScale(scale + STEP, true);
+    });
+
+    zoomOutBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setScale(scale - STEP, true);
+    });
+
+    zoomResetBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setScale(1, true);
     });
 
     root?.querySelectorAll("[data-open-index]").forEach((btn) => {
@@ -278,6 +456,7 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
     });
 
     dialog.addEventListener("close", () => {
+      resetZoom();
       dialog.querySelectorAll("video").forEach((video) => video.pause());
     });
 
@@ -296,6 +475,12 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
         prevBtn?.click();
       } else if (e.key === "ArrowRight") {
         nextBtn?.click();
+      } else if (e.key === "+" || e.key === "=") {
+        setScale(scale + STEP, true);
+      } else if (e.key === "-") {
+        setScale(scale - STEP, true);
+      } else if (e.key === "0") {
+        setScale(1, true);
       }
     });
 

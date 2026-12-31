@@ -1,6 +1,12 @@
 .search-bar-collapsed {
-  width: 200px;
+  width: clamp(148px, 44vw, 200px);
   transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (min-width: 640px) {
+  .search-bar-collapsed {
+    width: 200px;
+  }
 }
 
 .search-bar-expanded {

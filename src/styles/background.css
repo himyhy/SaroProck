@@ -161,10 +161,6 @@ body.topography .glass-header {
   ) calc(50% + 1em) 94% / 2.04em .22em no-repeat;
 }
 
-@media (max-width: 640px) {
-  #main-content-grid main > section > header p { text-wrap: balance; }
-}
-
 .home-hero .hero-badge {
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-base-100) 86%, var(--mint-soft));

@@ -17,25 +17,16 @@ const { siteTitle, navLinks = [], currentPath, mobileDrawerId } = Astro.props;
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
     <div class="flex items-center justify-between h-14 gap-2">
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          class="hy-menu-btn inline-flex md:hidden items-center justify-center"
-          aria-label="打开导航菜单"
-          aria-controls={mobileDrawerId}
-          aria-haspopup="dialog"
-          onclick={`document.getElementById('${mobileDrawerId}')?.showModal?.();`}
-        >
-          <i class="ri-menu-2-line text-lg" aria-hidden="true"></i>
-        </button>
-
+      <div class="flex items-center space-x-3">
         <a
           href="/"
-          class="hy-brand"
-          aria-label={`${siteTitle} 首页`}
+          class="hy-brand shrink-0"
+          aria-label={`${siteTitle}`}
+          aria-controls={mobileDrawerId}
+          onclick={`if (window.matchMedia('(max-width: 767px)').matches) { event.preventDefault(); document.getElementById('${mobileDrawerId}')?.showModal?.(); }`}
         >
           <BrandMark maskId="nav-flower-hole" />
-          <span class="hy-brand-title font-round hidden md:block">{siteTitle}</span>
+          <span class="hy-brand-title font-round whitespace-nowrap">{siteTitle}</span>
         </a>
       </div>
 
@@ -119,32 +110,25 @@ const { siteTitle, navLinks = [], currentPath, mobileDrawerId } = Astro.props;
   .hy-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     text-decoration: none;
   }
 
-  .hy-menu-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    color: var(--ink, #303953);
-    background: color-mix(in srgb, var(--color-base-100, #fff) 75%, transparent);
-    border: 1px solid var(--mint-line, #c4e9dd);
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-
-  .hy-menu-btn:hover {
-    color: var(--color-primary, #247966);
-    border-color: var(--mint, #82d2b8);
-    background: var(--color-base-100, #fff);
-  }
-
   .hy-brand-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
     color: #1A4434;
     letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 768px) {
+    .hy-brand {
+      gap: 10px;
+    }
+
+    .hy-brand-title {
+      font-size: 18px;
+    }
   }
 
   .glass-header {

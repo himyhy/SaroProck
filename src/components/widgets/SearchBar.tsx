@@ -371,7 +371,7 @@ const SearchBar: React.FC = () => {
 
   const searchBarClasses = [
     "flex items-center rounded-xl bg-base-200 transition-transform duration-300 cursor-text",
-    isExpanded ? "search-bar-expanded w-52 sm:w-64" : "search-bar-collapsed",
+    isExpanded ? "search-bar-expanded w-44 sm:w-64" : "search-bar-collapsed",
   ].join(" ");
 
   const dropdownClasses = [
