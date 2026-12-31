@@ -73,8 +73,9 @@ export async function applyHdMediaToPosts(
           if (record.mediaType === "image" && item.type === "image") {
             return {
               ...item,
+              // 保留原有 800px 轻缩略图供列表秒开，url 指向按需加载的高清原图
+              thumbnail: item.thumbnail || item.url,
               url: buildHdMediaUrl(record.fileId, cdnBase),
-              thumbnail: undefined,
               isHd: true,
             };
           }

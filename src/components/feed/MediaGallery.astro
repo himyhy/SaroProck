@@ -5,9 +5,8 @@ import type { MediaFile } from "@/types";
 interface Props {
   media: MediaFile[];
   postId: string; // 用来创建唯一的模态框 ID
-  postUrl?: string; // Telegram 原帖地址
 }
-const { media, postId, postUrl } = Astro.props;
+const { media, postId } = Astro.props;
 
 if (!media || media.length === 0) return null;
 
@@ -101,32 +100,16 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
           >
         </span>
         <span
-          class="slide-hd-badge hidden rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 text-[11px] font-semibold"
+          class="slide-hd-badge hidden rounded-full bg-white/12 border border-white/20 text-white/85 backdrop-blur-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide"
         >
           HD
         </span>
       </div>
-      <div class="flex items-center gap-1.5">
-        {
-          postUrl && (
-            <a
-              href={postUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-xs text-white/90 transition-colors"
-            >
-              <i class="ri-telegram-line text-sm" aria-hidden="true" />
-              <span>在 Telegram 查看</span>
-              <i class="ri-external-link-line text-xs opacity-75" aria-hidden="true" />
-            </a>
-          )
-        }
-        <form method="dialog">
-          <button class="btn btn-ghost btn-circle text-white" aria-label="关闭预览">
-            <i class="ri-close-line text-2xl"></i>
-          </button>
-        </form>
-      </div>
+      <form method="dialog">
+        <button class="btn btn-ghost btn-circle text-white" aria-label="关闭预览">
+          <i class="ri-close-line text-2xl"></i>
+        </button>
+      </form>
     </div>
 
     <div class="relative flex-grow flex items-center justify-center min-h-0">
@@ -144,30 +127,38 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
         class="viewer-stage w-full h-full flex items-center justify-center overflow-hidden"
       >
         {
-          media.map((item, index) => (
-            <div
-              class="media-slide w-full h-full flex-shrink-0 items-center justify-center"
-              data-index={index}
-              data-is-hd={item.isHd ? "true" : "false"}
-              style="display: none;"
-            >
-              {item.type === "image" ? (
-                <img
-                  src={proxyMediaUrl(item.url)}
-                  alt={item.alt || "Image content"}
-                  class="lightbox-img max-w-full max-h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-200"
-                />
-              ) : (
-                <video
-                  src={proxyMediaUrl(item.url)}
-                  controls
-                  preload="metadata"
-                  playsinline
-                  class="max-w-full max-h-full rounded-lg"
-                />
-              )}
-            </div>
-          ))
+          media.map((item, index) => {
+            const thumbSrc = proxyMediaUrl(item.thumbnail || item.url);
+            const fullSrc = proxyMediaUrl(item.url);
+            const hasSeparateHd = Boolean(item.isHd && thumbSrc !== fullSrc);
+            return (
+              <div
+                class="media-slide w-full h-full flex-shrink-0 items-center justify-center"
+                data-index={index}
+                data-is-hd={item.isHd ? "true" : "false"}
+                style="display: none;"
+              >
+                {item.type === "image" ? (
+                  <img
+                    src={thumbSrc}
+                    data-hd-src={hasSeparateHd ? fullSrc : undefined}
+                    alt={item.alt || "Image content"}
+                    loading="lazy"
+                    decoding="async"
+                    class="lightbox-img max-w-full max-h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-200"
+                  />
+                ) : (
+                  <video
+                    src={fullSrc}
+                    controls
+                    preload="none"
+                    playsinline
+                    class="max-w-full max-h-full rounded-lg"
+                  />
+                )}
+              </div>
+            );
+          })
         }
       </div>
 
@@ -205,6 +196,26 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
       });
     };
 
+    const upgradeSlideHd = (slide) => {
+      const img = slide?.querySelector(".lightbox-img");
+      if (!(img instanceof HTMLImageElement)) return;
+      const hdSrc = img.dataset.hdSrc;
+      if (!hdSrc || img.dataset.hdState === "loaded" || img.dataset.hdState === "loading") {
+        return;
+      }
+      img.dataset.hdState = "loading";
+      const loader = new Image();
+      loader.decoding = "async";
+      loader.onload = () => {
+        img.src = hdSrc;
+        img.dataset.hdState = "loaded";
+      };
+      loader.onerror = () => {
+        img.dataset.hdState = "failed";
+      };
+      loader.src = hdSrc;
+    };
+
     const showSlide = (index) => {
       currentIndex = (index + mediaCount) % mediaCount;
       resetZoom();
@@ -212,6 +223,7 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
       slides.forEach((slide, i) => {
         if (i === currentIndex) {
           slide.style.display = "flex";
+          upgradeSlideHd(slide);
           if (hdBadge) {
             const isHd = slide.getAttribute("data-is-hd") === "true";
             hdBadge.classList.toggle("hidden", !isHd);
@@ -240,9 +252,16 @@ const singleCover = proxyMediaUrl(singleItem.thumbnail || singleItem.url);
     });
 
     root?.querySelectorAll("[data-open-index]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      const getIndex = () => {
         const idx = Number.parseInt(btn.getAttribute("data-open-index") || "0", 10);
-        showSlide(Number.isNaN(idx) ? 0 : idx);
+        return Number.isNaN(idx) ? 0 : idx;
+      };
+      // 悬停预热高清图，点开几乎无等待
+      btn.addEventListener("pointerenter", () => {
+        upgradeSlideHd(slides[getIndex()]);
+      });
+      btn.addEventListener("click", () => {
+        showSlide(getIndex());
         dialog.showModal();
       });
     });
