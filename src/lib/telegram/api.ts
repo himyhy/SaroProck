@@ -53,12 +53,19 @@ export async function fetchTelegramHtml(
 
   const proxyUrl = getEnv(Astro, "HTTP_PROXY");
   const dispatcher = proxyUrl ? new ProxyAgent(proxyUrl) : undefined;
-  const headers = Object.fromEntries(Astro.request.headers);
+  const acceptLanguage = Astro.request.headers.get("accept-language");
+  const headers: Record<string, string> = {
+    "user-agent":
+      Astro.request.headers.get("user-agent") ||
+      "Mozilla/5.0 (compatible; HYBlog/1.0)",
+    ...(acceptLanguage ? { "accept-language": acceptLanguage } : {}),
+  };
 
   const html = await $fetch<string>(url, {
     headers,
     query: { before, after, q },
-    retry: 3,
+    retry: 1,
+    timeout: 4500,
     dispatcher,
   });
 

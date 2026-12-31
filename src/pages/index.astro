@@ -17,6 +17,21 @@ const { posts } = await getChannelFeed(Astro, {
   q: q || undefined,
 });
 
+if (!q) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=0, must-revalidate",
+  );
+  Astro.response.headers.set(
+    "CDN-Cache-Control",
+    "public, s-maxage=60, stale-while-revalidate=600",
+  );
+  Astro.response.headers.set(
+    "Vercel-CDN-Cache-Control",
+    "public, s-maxage=60, stale-while-revalidate=600",
+  );
+}
+
 const hasPosts = posts.length > 0;
 // "更早" 的光标是当前页面最后一条消息的 ID
 const beforeCursor = hasPosts ? posts[posts.length - 1].id : null;

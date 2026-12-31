@@ -11,6 +11,19 @@ if (!id) return Astro.redirect("/404");
 
 const post = await getPostById(Astro, id);
 if (!post) return Astro.redirect("/404");
+
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=0, must-revalidate",
+);
+Astro.response.headers.set(
+  "CDN-Cache-Control",
+  "public, s-maxage=120, stale-while-revalidate=1800",
+);
+Astro.response.headers.set(
+  "Vercel-CDN-Cache-Control",
+  "public, s-maxage=120, stale-while-revalidate=1800",
+);
 ---
 
 <Layout title={`动态 #${post.id}`} description={post.text.substring(0, 150)}>

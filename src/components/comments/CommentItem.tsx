@@ -7,8 +7,6 @@ import { SENSITIVE_USERS } from "@/config";
 import { useUser } from "@/hooks/useUser";
 import CommentForm from "./CommentForm";
 import type { CommentData } from "./CommentsWrapper";
-import "highlight.js/styles/github.css"; // 亮色模式
-import "highlight.js/styles/github-dark.css"; // 暗色模式
 
 // 头像代理函数
 function proxyAvatar(url: string | undefined): string {
@@ -92,7 +90,7 @@ const CommentItemComponent: React.FC<Props> = ({
   displayMode,
 }) => {
   const [showReplyForm, setShowReplyForm] = useState(false);
-  const { isLoggedIn } = useUser();
+  const { isLoggedIn } = useUser({ enabled: displayMode === "guestbook" });
   const websiteHref = getWebsiteHref(comment.website);
 
   const SENSITIVE_USERS_LOWER = SENSITIVE_USERS.map((u) => u.toLowerCase());
@@ -112,7 +110,12 @@ const CommentItemComponent: React.FC<Props> = ({
       const blocks = contentRef.current.querySelectorAll("pre code");
       if (!blocks.length) return;
 
-      const { default: hljs } = await import("highlight.js/lib/common");
+      const [{ default: hljs }] = await Promise.all([
+        import("highlight.js/lib/common"),
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? import("highlight.js/styles/github-dark.css")
+          : import("highlight.js/styles/github.css"),
+      ]);
       blocks.forEach((block) => {
         hljs.highlightElement(block as HTMLElement);
       });

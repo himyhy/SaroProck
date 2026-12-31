@@ -237,7 +237,7 @@ const relatedPosts = allPosts
       <p class="font-note text-sm text-base-content/65">
         如果这篇小记帮到了你，不妨留下一颗小心心
       </p>
-      <BlogLikeButton client:load postId={post.slug} />
+      <BlogLikeButton client:visible postId={post.slug} />
     </section>
 
     <section

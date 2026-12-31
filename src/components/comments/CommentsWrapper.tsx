@@ -1,9 +1,8 @@
 // src/components/comments/CommentsWrapper.tsx
 import type React from "react";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-
-const CommentForm = lazy(() => import("./CommentForm"));
-const CommentList = lazy(() => import("./CommentList"));
+import { useCallback, useEffect, useState } from "react";
+import CommentForm from "./CommentForm";
+import CommentList from "./CommentList";
 
 export interface CommentData {
   id: string;
@@ -227,35 +226,31 @@ const CommentsWrapper: React.FC<Props> = ({
               </button>
             </form>
             <h3 className="font-bold text-lg mb-4">创建新留言</h3>
-            <Suspense fallback={null}>
-              <CommentForm
-                identifier={identifier}
-                commentType={commentType}
-                onCommentAdded={() => {
-                  handleCommentAdded();
-                  const modal = document.getElementById(
-                    "guestbook_modal",
-                  ) as HTMLDialogElement | null;
-                  if (modal) modal.close();
-                }}
-                displayMode="full"
-              />
-            </Suspense>
+            <CommentForm
+              identifier={identifier}
+              commentType={commentType}
+              onCommentAdded={() => {
+                handleCommentAdded();
+                const modal = document.getElementById(
+                  "guestbook_modal",
+                ) as HTMLDialogElement | null;
+                if (modal) modal.close();
+              }}
+              displayMode="full"
+            />
           </div>
           <form method="dialog" className="modal-backdrop">
             <button type="submit">close</button>
           </form>
         </dialog>
 
-        <Suspense fallback={null}>
-          <CommentList
-            comments={comments}
-            onLike={handleLike}
-            onCommentAdded={handleCommentAdded}
-            displayMode="guestbook"
-            isLoading={loading}
-          />
-        </Suspense>
+        <CommentList
+          comments={comments}
+          onLike={handleLike}
+          onCommentAdded={handleCommentAdded}
+          displayMode="guestbook"
+          isLoading={loading}
+        />
       </div>
     );
   }
@@ -273,26 +268,22 @@ const CommentsWrapper: React.FC<Props> = ({
             </span>
           </div>
 
-          <Suspense fallback={null}>
-            <CommentForm
-              identifier={identifier}
-              commentType={commentType}
-              onCommentAdded={handleCommentAdded}
-              displayMode={displayMode}
-              loading={loading}
-            />
-          </Suspense>
-        </div>
-
-        <Suspense fallback={null}>
-          <CommentList
-            comments={comments}
-            onLike={handleLike}
+          <CommentForm
+            identifier={identifier}
+            commentType={commentType}
             onCommentAdded={handleCommentAdded}
             displayMode={displayMode}
-            isLoading={loading}
+            loading={loading}
           />
-        </Suspense>
+        </div>
+
+        <CommentList
+          comments={comments}
+          onLike={handleLike}
+          onCommentAdded={handleCommentAdded}
+          displayMode={displayMode}
+          isLoading={loading}
+        />
 
         <div className="mt-6 text-xs text-base-content/50 text-right">
           本评论区由{" "}
@@ -312,24 +303,20 @@ const CommentsWrapper: React.FC<Props> = ({
 
   return (
     <div className="not-prose">
-      <Suspense fallback={null}>
-        <CommentForm
-          identifier={identifier}
-          commentType={commentType}
-          onCommentAdded={handleCommentAdded}
-          displayMode={displayMode}
-          loading={loading}
-        />
-      </Suspense>
-      <Suspense fallback={null}>
-        <CommentList
-          comments={comments}
-          onLike={handleLike}
-          onCommentAdded={handleCommentAdded}
-          displayMode={displayMode}
-          isLoading={loading}
-        />
-      </Suspense>
+      <CommentForm
+        identifier={identifier}
+        commentType={commentType}
+        onCommentAdded={handleCommentAdded}
+        displayMode={displayMode}
+        loading={loading}
+      />
+      <CommentList
+        comments={comments}
+        onLike={handleLike}
+        onCommentAdded={handleCommentAdded}
+        displayMode={displayMode}
+        isLoading={loading}
+      />
     </div>
   );
 };

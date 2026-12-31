@@ -14,6 +14,7 @@ export function isMongoConfigured(): boolean {
 
 let client: MongoClient | null = null;
 let db: Db | undefined;
+let connectPromise: Promise<Db> | null = null;
 
 export async function getDb(): Promise<Db> {
   if (!isMongoConfigured()) {
@@ -21,14 +22,27 @@ export async function getDb(): Promise<Db> {
       "MONGODB_URI is not configured or does not start with mongodb:// or mongodb+srv://",
     );
   }
-  if (!client) {
-    client = new MongoClient(rawUri);
+  if (db) {
+    return db;
   }
-  if (!db) {
-    await client.connect();
-    db = client.db();
+  if (!connectPromise) {
+    connectPromise = (async () => {
+      if (!client) {
+        client = new MongoClient(rawUri, {
+          maxPoolSize: 5,
+          serverSelectionTimeoutMS: 3000,
+          connectTimeoutMS: 3000,
+        });
+      }
+      await client.connect();
+      db = client.db();
+      return db;
+    })().catch((err) => {
+      connectPromise = null;
+      throw err;
+    });
   }
-  return db;
+  return connectPromise;
 }
 
 export async function getCollection<T extends keyof Collections>(

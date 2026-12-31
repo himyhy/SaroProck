@@ -1,8 +1,8 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import TOC from "@components/blog/TOC.astro";
 import type { MarkdownHeading } from "astro";
-import { formatWordCount } from "@/lib/readingMetrics";
+import { getSidebarBlogData } from "@/lib/sidebarStats";
 
 export interface Props {
   author: string;
@@ -22,34 +22,10 @@ const {
   idPrefix: _idPrefix = "sidebar",
 } = Astro.props;
 
-// 动态统计数据 (无改动)
-const allPosts = await getCollection(
-  "blog",
-  ({ data }: CollectionEntry<"blog">) => data.draft !== true,
-);
-
-const latestPosts = [...allPosts]
-  .sort(
-    (a, b) =>
-      new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
-  )
-  .slice(0, 5);
-const countWords = (text: string) => {
-  text = text.replace(/[\u3000-\u303F\uFF00-\uFFEF]/g, "");
-  text = text.replace(/[`*~_#+\-![\]{}()>|]/g, "");
-  const cjkChars = text.match(/[\u4e00-\u9fa5]/g)?.length || 0;
-  const otherWords =
-    text.replace(/[\u4e00-\u9fa5]/g, " ").match(/\b\w+\b/g)?.length || 0;
-  return cjkChars + otherWords;
-};
-const totalWords = allPosts.reduce(
-  (acc: number, post: CollectionEntry<"blog">) => acc + countWords(post.body),
-  0,
-);
-const stats = {
-  articles: allPosts.length,
-  words: formatWordCount(totalWords),
-};
+const hasHeadings = Boolean(headings && headings.length > 0);
+const { latestPosts, stats } = hasHeadings
+  ? { latestPosts: [] as CollectionEntry<"blog">[], stats: { articles: 0, words: "0" } }
+  : await getSidebarBlogData();
 
 const formatSidebarDate = (date: Date) => {
   const y = date.getFullYear();
@@ -87,7 +63,7 @@ const EMAIL_ADDRESS = "myhywo@gmail.com";
             <div
               class="w-10 h-10 rounded-full ring-2 ring-[var(--mint-line)] ring-offset-1 ring-offset-base-100 transition-transform duration-300 hover:-rotate-6"
             >
-              <img src="/avatar.webp" alt="Avatar" />
+              <img src="/avatar.webp" alt="Avatar" width="40" height="40" loading="lazy" decoding="async" />
             </div>
           </div>
           <div>

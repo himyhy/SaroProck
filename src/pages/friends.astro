@@ -4,6 +4,8 @@ import Layout from "@layouts/Layout.astro";
 import { Icon } from "astro-icon/components";
 import friendsData from "./_friends.links.json";
 
+export const prerender = true;
+
 const { mainLinks, secondaryLinks, contact } = friendsData;
 const EMAIL = contact.email;
 ---
